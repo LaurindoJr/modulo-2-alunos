@@ -1,0 +1,45 @@
+$ cd etapas/24-primeiro-teste
+$ npm ci
+$ npx vitest run
+
+
+ RUN  v4.1.12 ~/modulo-2/etapas/24-primeiro-teste
+
+ ✓ src/utils/__tests__/tarefas.spec.js > validarTitulo > aceita um título novo e devolve mensagem vazia 1ms
+ ✓ src/utils/__tests__/tarefas.spec.js > validarTitulo > recusa título vazio 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > validarTitulo > recusa título acima do limite de caracteres 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > validarTitulo > aceita título exatamente no limite 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > validarTitulo > recusa título repetido ignorando maiúsculas e minúsculas 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > validarTitulo > funciona sem receber a lista de títulos existentes 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > validarTitulo > lança TypeError quando o título é número 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > validarTitulo > lança TypeError quando o título é nulo 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > validarTitulo > lança TypeError quando o título é indefinido 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > validarTitulo > lança TypeError quando o título é objeto 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > resumir > conta total, concluídas e pendentes 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > resumir > devolve tudo zero para lista vazia 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > resumir > trata concluida ausente como pendente 0ms
+ ✓ src/utils/__tests__/tarefas.spec.js > resumir > lança TypeError quando não recebe um array 0ms
+ ✓ src/services/__tests__/tarefasApi.spec.js > mensagemDeErro > explica o tempo esgotado quando o axios aborta a conexão 1ms
+ ✓ src/services/__tests__/tarefasApi.spec.js > mensagemDeErro > cita o código quando a API respondeu com erro 0ms
+ ✓ src/services/__tests__/tarefasApi.spec.js > mensagemDeErro > diz como subir a API quando o pedido saiu e não voltou nada 0ms
+ ✓ src/services/__tests__/tarefasApi.spec.js > mensagemDeErro > tem uma frase de reserva para a falha que não se encaixa em nenhum caso 0ms
+ ✓ src/services/__tests__/tarefasApi.spec.js > mensagemDeErro > usa uma ação genérica quando ninguém informa qual era a ação 0ms
+
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  15:36:12
+   Duration  136ms (transform 26ms, setup 0ms, import 77ms, tests 3ms, environment 0ms)
+
+
+# Leia a lista de cima para baixo e repare que ela NÃO fala de código: fala
+# de comportamento. "recusa título vazio", "aceita título exatamente no
+# limite", "lança TypeError quando o título é nulo". Esta saída é a
+# especificação da regra, escrita por quem a implementou e conferida pela
+# máquina a cada execução.
+#
+# É por isso que o nome do teste importa: ele é a única parte que uma pessoa
+# lê quando algo quebra.
+#
+# Dos 19 testes, 14 são de caminho que dá ERRADO. Um único testa o caso em
+# que tudo vai bem. A proporção não é acidente — é a definição de teste que
+# abre a Unidade 8: executar o programa com a intenção de encontrar erros.

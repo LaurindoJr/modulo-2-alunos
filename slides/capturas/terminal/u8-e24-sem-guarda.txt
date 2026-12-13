@@ -1,0 +1,48 @@
+# A MESMA validarTitulo, com a chamada de exigirTexto apagada.
+# Seis entradas que não são texto, e o que cada uma devolve.
+
+$ node sem-guarda.mjs
+
+validarTitulo(123             ) -> ""
+validarTitulo(null            ) -> TypeError: Cannot read properties of null (reading 'length')
+validarTitulo(undefined       ) -> TypeError: Cannot read properties of undefined (reading 'length')
+validarTitulo({"titulo":"x"}  ) -> ""
+validarTitulo([]              ) -> ""
+validarTitulo(true            ) -> ""
+
+E a conversão, que é a outra metade do problema:
+Number('abc')        -> NaN
+Number('abc') > 80   -> false
+Number('abc') < 80   -> false
+'2' + 3              -> "23"
+
+# ---------------------------------------------------------------------------
+# O resultado é mais interessante do que "sem guarda, quebra".
+# ---------------------------------------------------------------------------
+#
+# QUATRO das seis entradas devolveram "" — e "" significa, no nosso código,
+# TÍTULO VÁLIDO. Número, objeto, array e booleano passaram na validação.
+# Nenhum erro, nenhum aviso, nada no Console.
+#
+# Só `null` e `undefined` quebraram. E, paradoxalmente, esses dois são os
+# MENOS perigosos: eles aparecem na hora, com mensagem e linha.
+#
+# Então a guarda de tipo não serve para evitar que o programa quebre — ela
+# serve para os casos em que ele NÃO quebra. É o que transforma silêncio em
+# erro.
+#
+# Por que 123 passa? Porque 123 não tem `.length`. `undefined > 80` é false,
+# a condição do limite não dispara, e a função chega ao `return ''`.
+#
+# A segunda metade: NaN. Repare que `NaN > 80` e `NaN < 80` são AMBOS false.
+# NaN reprova qualquer comparação, inclusive consigo mesmo. Então uma guarda
+# escrita como `if (Number(x) > LIMITE) recusa` nunca recusa um NaN — e um
+# campo numérico que recebeu texto atravessa a validação inteira.
+#
+# E `'2' + 3` devolve `"23"`. Em JavaScript o + concatena quando um dos
+# lados é texto. Uma função de soma sem guarda
+# devolve texto sem avisar.
+#
+# Os quatro casos que passam em silêncio são exatamente os quatro testes
+# `it.each` do arquivo tarefas.spec.js. Teste não é burocracia: é o que
+# impede esses quatro de voltarem.

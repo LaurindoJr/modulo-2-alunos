@@ -1,0 +1,45 @@
+$ cd etapas/27-build
+$ npm run build
+$ npm run preview
+
+  ➜  Local:   http://localhost:4173/
+  ➜  Network: use --host to expose
+
+# `preview` serve a pasta dist/ — o código JÁ CONSTRUÍDO, sem transformação
+# nenhuma. É o mais perto que se chega de produção sem publicar.
+#
+# Noutro terminal, pedindo a raiz e duas rotas internas:
+
+$ curl -s -o /dev/null -w "%{http_code} %{content_type}\n" http://localhost:4173/
+200 text/html
+
+$ curl -s -o /dev/null -w "%{http_code} %{content_type}\n" http://localhost:4173/resumo
+200 text/html
+
+$ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4173/tarefa/2
+200
+
+# E o pedaço da tela carregado tardiamente, pedido direto:
+$ curl -s -o /dev/null -w "%{http_code} %{content_type}\n" \
+      http://localhost:4173/assets/SobreView-VR-tmDBU.js
+200 text/javascript
+
+# ---------------------------------------------------------------------------
+# ATENÇÃO À ARMADILHA: /resumo respondeu 200, e não existe nenhum arquivo
+# chamado "resumo" na pasta dist/ (confira em u9-e27-dist.txt).
+#
+# Por que funciona? Porque o `vite preview` tem um FALLBACK embutido: para
+# qualquer caminho que não seja um arquivo, ele devolve o index.html. É a
+# mesma gentileza do `npm run dev`.
+#
+# Um servidor estático de hospedagem NÃO faz isso por padrão — ele responde
+# 404, como a etapa 16 já mostrou. Então o `preview` passa numa prova que a
+# produção pode reprovar.
+#
+# O que o preview pega de verdade, e o dev esconde:
+#   - caminho absoluto quebrado (a opção `base` errada);
+#   - variável de ambiente ausente no momento do build;
+#   - código que só funcionava por causa do recarregamento do Vite;
+#   - peso real dos arquivos, já minificados.
+#
+# O que ele NÃO pega: o 404 em rota interna. Isso é a etapa 28.

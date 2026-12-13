@@ -1,0 +1,101 @@
+# DUAS experiências com o mesmo arquivo de teste, para separar dois problemas
+# que costumam ser confundidos.
+
+# ===========================================================================
+# EXPERIÊNCIA 1 — apagar setActivePinia(createPinia()) de todo.
+# ===========================================================================
+$ npx vitest run src/stores/__tests__/tarefas.spec.js
+
+ ❯ src/stores/__tests__/tarefas.spec.js (16 tests | 16 failed) 5ms
+
+ FAIL  store de tarefas > carregar > guarda na store o que a API devolveu
+Error: [🍍]: "getActivePinia()" was called but there was no active Pinia.
+Are you trying to use a store before calling "app.use(pinia)"?
+See https://pinia.vuejs.org/core-concepts/outside-component-usage.html
+This will fail in production.
+ ❯ Module.useStore node_modules/pinia/dist/pinia.mjs:1706:19
+ ❯ src/stores/__tests__/tarefas.spec.js:63:21
+
+# 16 de 16 reprovam, com a mensagem dizendo exatamente o que falta. Problema
+# chato e FÁCIL: a store não existe sem um Pinia ativo. Ninguém passa daqui
+# sem resolver.
+
+# ===========================================================================
+# EXPERIÊNCIA 2 — manter a linha, mas FORA do beforeEach: um Pinia só para o
+# arquivo inteiro. É o que se escreve sem pensar, e é o caso perigoso.
+# ===========================================================================
+$ npx vitest run src/stores/__tests__/tarefas.spec.js
+
+ ❯ src/stores/__tests__/tarefas.spec.js (16 tests | 3 failed) 9ms
+       × acrescenta a tarefa que a API devolveu, com o id do servidor 3ms
+       × segundo teste: encontra a store vazia 1ms
+       × deixa a cópia presa no valor antigo 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/stores/__tests__/tarefas.spec.js > store de tarefas > adicionar > acrescenta a tarefa que a API devolveu, com o id do servidor
+AssertionError: expected [ { id: 1, …(2) }, …(2) ] to have a length of 1 but got 3
+
+- Expected
++ Received
+
+- 1
++ 3
+
+ ❯ src/stores/__tests__/tarefas.spec.js:139:29
+    137|       await store.adicionar('Nova')
+    138|
+    139|       expect(store.tarefas).toHaveLength(1)
+       |                             ^
+    140|       expect(store.tarefas[0].id).toBe(99)
+    141|       expect(criarTarefa).toHaveBeenCalledWith('Nova')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/stores/__tests__/tarefas.spec.js > store de tarefas > isolamento entre testes > segundo teste: encontra a store vazia
+AssertionError: expected [ { id: 1, …(2) }, { id: 2, …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "concluida": false,
++     "id": 1,
++     "titulo": "Escrever o teste",
++   },
++   {
++     "concluida": true,
++     "id": 2,
++     "titulo": "Ver o teste falhar",
++   },
++ ]
+
+ ❯ src/stores/__tests__/tarefas.spec.js:253:29
+    251|       const store = useTarefasStore()
+    252|
+    253|       expect(store.tarefas).toEqual([])
+
+# ===========================================================================
+# 3 reprovam, 13 PASSAM. É isso que faz deste o caso perigoso: o arquivo
+# parece quase certo, e a falha não fala de isolamento — fala de tarefas que
+# apareceram do nada.
+#
+# As três que caem:
+#
+# 1. "segundo teste: encontra a store vazia" — encontra as duas tarefas que o
+#    teste anterior carregou. A store é um singleton DENTRO de um Pinia;
+#    um Pinia por arquivo significa uma store para todos os testes.
+#
+# 2. "primeiro teste: deixa duas tarefas na store" — depende de qual teste
+#    rodou antes. Com `--sequence.shuffle` o resultado muda de execução para
+#    execução, e aí o teste não é teste, é sorteio.
+#
+# 3. "deixa a cópia presa no valor antigo" — ESTA é a pior. Ela é o teste que
+#    prova a falha da desestruturação sem storeToRefs. Com o estado sujo, ela
+#    reprova por outro motivo (a lista já tinha itens), e a lição que ela
+#    existia para proteger simplesmente para de ser verificada.
+#
+# A regra, então: `setActivePinia(createPinia())` DENTRO do beforeEach. Não é
+# cerimônia — é o que mantém cada teste respondendo por uma coisa só.

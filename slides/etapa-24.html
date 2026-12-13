@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Etapa 24 · O primeiro teste</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="assets/slides.css" />
+  </head>
+  <body data-bloco="24">
+    <div class="janela">
+      <main class="palco" aria-label="Unidade 8, etapa 24: o primeiro teste">
+        <!-- 205 -->
+        <section class="slide" data-n="205" data-tipo="abertura" data-tempo="3 min">
+          <header class="slide-topo">
+            <h2>“Como vocês sabem que funciona?”</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <div class="pilha">
+              <p class="lead">A aplicação está inteira: rotas, API, três stores. E a resposta honesta para a pergunta do título, hoje, é <strong>“eu cliquei e vi”</strong>. Nesta unidade essa resposta vira um comando.</p>
+              <p class="caixa caixa-destaque pequeno">A definição que abre a Unidade 8, e que vale repetir até incomodar: <strong>testar é executar o programa com a intenção de encontrar erros</strong> — não de confirmar que ele funciona. Teste que só passa pelo caminho que dá certo não procurou nada.</p>
+              <table class="tabela">
+                <thead><tr><th>Hoje</th><th>No fim da etapa</th></tr></thead>
+                <tbody>
+                  <tr><td>Clicar e olhar</td><td><code>npx vitest run</code></td></tr>
+                  <tr><td>Conferir o que você lembrou</td><td>Conferir 19 casos, sempre os mesmos</td></tr>
+                  <tr><td>Leva minutos</td><td>Leva 136 ms</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pergunta">
+              <strong>Previsão (sem IA)</strong>
+              A função que valida o título da tarefa recusa texto vazio e texto longo demais. O que
+              ela devolve se receber o <strong>número 123</strong>?
+            </div>
+          </div>
+        </section>
+
+        <!-- 206 -->
+        <section class="slide" data-n="206" data-tipo="explicacao" data-parte="conhecer" data-tempo="6 min">
+          <header class="slide-topo">
+            <h2>A pirâmide, e as três partes de um teste</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <table class="tabela">
+                <thead><tr><th>Nível</th><th>Testa</th><th>Quantidade</th><th>Etapa</th></tr></thead>
+                <tbody>
+                  <tr><td>Unitário</td><td>Uma função</td><td>Muitos, rápidos</td><td><strong>24 e 25</strong></td></tr>
+                  <tr><td>Componente</td><td>O que a pessoa vê</td><td>Alguns</td><td>26</td></tr>
+                  <tr><td>Ponta a ponta</td><td>O fluxo inteiro, no navegador</td><td>Poucos, lentos</td><td>26 (só citado)</td></tr>
+                </tbody>
+              </table>
+              <p class="caixa pequeno">A pirâmide é <strong>custo</strong>: o unitário falha por um motivo; o E2E precisa de dois servidores no ar e falha por motivos que não são do código.</p>
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>AAA — a forma de todo teste deste curso</span></div>
+                <pre><code>it('recusa título repetido', () =&gt; {
+  const existentes = ['Estudar Vue']   // Arrange
+  // Act
+  const msg = validarTitulo('estudar vue', existentes)
+  // Assert
+  expect(msg).toBe('Já existe uma tarefa com esse título.')
+})</code></pre>
+              </div>
+            </div>
+            <div class="pilha">
+              <p class="pequeno">Por que <strong>uma</strong> chamada por teste? Um teste que chama três vezes e compara no fim não diz qual chamada quebrou: o relatório vermelho perde o endereço.</p>
+              <table class="tabela">
+                <thead><tr><th>Nome do teste</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><code>testa validarTitulo</code></td><td>❌ não diz nada</td></tr>
+                  <tr><td><code>caso 3</code></td><td>❌ pior ainda</td></tr>
+                  <tr><td><code>recusa título vazio</code></td><td>✅ comportamento</td></tr>
+                </tbody>
+              </table>
+              <p class="caixa caixa-destaque pequeno">O nome é a <strong>única parte que alguém lê</strong> quando algo quebra. Escreva-o para quem vai ler a saída vermelha às três da tarde, sem abrir o código.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 207 -->
+        <section class="slide" data-n="207" data-tipo="demonstracao" data-parte="executar" data-tempo="7 min">
+          <header class="slide-topo">
+            <h2>Dezenove testes em 136 ms</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <figure class="sequencia">
+              <div role="tablist" aria-label="Estados da demonstração da etapa 24">
+                <button role="tab" id="s207-t1" aria-controls="s207-p1" aria-selected="true">1 · Verde</button>
+                <button role="tab" id="s207-t2" aria-controls="s207-p2" aria-selected="false">2 · Vermelho</button>
+                <button role="tab" id="s207-t3" aria-controls="s207-p3" aria-selected="false">3 · A proporção</button>
+              </div>
+              <div role="tabpanel" id="s207-p1" aria-labelledby="s207-t1">
+                <figure class="saida-real">
+                  <pre style="max-height: none"><code><span class="cmd">~/modulo-2/etapas/24-primeiro-teste $ npx vitest run --reporter=verbose</span>
+
+ RUN  v4.1.12
+ ✓ utils/__tests__/tarefas.spec.js &gt; validarTitulo &gt; aceita um título novo e devolve mensagem vazia
+ ✓ utils/__tests__/tarefas.spec.js &gt; validarTitulo &gt; recusa título vazio
+ ✓ utils/__tests__/tarefas.spec.js &gt; validarTitulo &gt; aceita título exatamente no limite
+ ✓ utils/__tests__/tarefas.spec.js &gt; validarTitulo &gt; lança TypeError quando o título é número
+ ✓ utils/__tests__/tarefas.spec.js &gt; resumir &gt; conta total, concluídas e pendentes
+ ✓ services/__tests__/tarefasApi.spec.js &gt; mensagemDeErro &gt; diz como subir a API quando o pedido saiu e não voltou nada
+ … (19 no total)
+
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Duration  136ms</code></pre>
+                  <figcaption>Real · 02/12/2026 · <code>capturas/terminal/u8-e24-primeiro-teste.txt</code></figcaption>
+                </figure>
+              </div>
+              <div role="tabpanel" id="s207-p2" aria-labelledby="s207-t2" hidden>
+                <figure class="saida-real">
+                  <pre style="max-height: none"><code><span class="cmd"># TITULO_MAXIMO trocado de 80 para 8 em utils/tarefas.js</span>
+
+ ❯ src/utils/__tests__/tarefas.spec.js (14 tests | 3 failed)
+     <span class="erro">× aceita um título novo e devolve mensagem vazia</span>
+     <span class="erro">× recusa título repetido ignorando maiúsculas e minúsculas</span>
+     <span class="erro">× funciona sem receber a lista de títulos existentes</span>
+
+ FAIL  validarTitulo &gt; aceita um título novo e devolve mensagem vazia
+<span class="erro">AssertionError: expected 'Use no máximo 8 caracteres.' to be ''</span>
+
+- Expected
++ Received
+
++ Use no máximo 8 caracteres.
+
+ ❯ src/utils/__tests__/tarefas.spec.js:28:22
+     28|     expect(mensagem).toBe('')
+       |                      ^</code></pre>
+                  <figcaption>Real · 02/12/2026</figcaption>
+                </figure>
+              </div>
+              <div role="tabpanel" id="s207-p3" aria-labelledby="s207-t3" hidden>
+                <table class="tabela">
+                  <thead><tr><th>Dos 19 testes…</th><th>Quantos</th></tr></thead>
+                  <tbody>
+                    <tr><td>Caminho que dá certo</td><td><strong>5</strong></td></tr>
+                    <tr><td>Limites (vazio, no limite, acima)</td><td>4</td></tr>
+                    <tr><td>Entrada inválida (<code>toThrow</code>)</td><td>5</td></tr>
+                    <tr><td>Mensagens de falha da API</td><td>5</td></tr>
+                  </tbody>
+                </table>
+                <p class="caixa caixa-destaque pequeno">Catorze dos dezenove são sobre coisa dando errado. Essa proporção <strong>é</strong> a definição de teste, em números.</p>
+              </div>
+            </figure>
+            <div class="pilha">
+              <p class="caixa pequeno">Leia a <strong>aba 1</strong> de cima para baixo: ela não fala de código, fala de comportamento. É a especificação da regra, conferida pela máquina a cada execução.</p>
+              <p class="pergunta pequeno"><strong>Observe</strong>Na aba 2, uma mudança de <strong>uma letra</strong> reprovou três testes. Nenhum deles foi escrito pensando nessa mudança.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 208 -->
+        <section class="slide" data-n="208" data-tipo="pratica" data-parte="executar" data-tempo="10 min">
+          <header class="slide-topo">
+            <h2>Prática: os testes de <code>resumir</code></h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <div class="atividade">
+                <dl>
+                  <dt>Ponto de partida</dt><dd>A sua cópia da etapa 23, com o <code>vitest</code> instalado. A pasta da etapa 24 traz a solução.</dd>
+                  <dt>1</dt><dd>Em <code>utils/tarefas.js</code>, escreva <code>resumir(tarefas)</code> devolvendo <code>{ total, concluidas, pendentes }</code>.</dd>
+                  <dt>2</dt><dd><strong>Antes de implementar</strong>, escreva os testes: lista com itens, lista vazia, e… o terceiro é seu.</dd>
+                  <dt>3</dt><dd>Um teste com <code>toThrow</code> para entrada que não é array.</dd>
+                  <dt>Evidência</dt><dd><code>npx vitest run</code> verde, com pelo menos <strong>um</strong> <code>toThrow</code>.</dd>
+                </dl>
+              </div>
+              <div class="dicas">
+                <details class="dica"><summary>Dica 1</summary><p>Pergunte-se: <em>“que entrada quebra isto?”</em> Lista vazia, campo faltando, tipo errado. Escreva esse teste <strong>antes</strong> do caminho normal.</p></details>
+                <details class="dica"><summary>Dica 2</summary><p><code>toEqual</code> compara o objeto inteiro — um campo a mais ou a menos reprova. <code>toBe</code> compara identidade, e dois objetos iguais nunca são o mesmo objeto.</p></details>
+                <details class="dica"><summary>Dica 3</summary><p>Para testar que lança: <code>expect(() =&gt; resumir(null)).toThrow(TypeError)</code>. Sem a função de embrulho, o erro estoura antes de o <code>expect</code> existir.</p></details>
+              </div>
+            </div>
+            <details class="solucao">
+              <summary>Mostrar solução (após a tentativa)</summary>
+              <pre><code>export function resumir(tarefas) {
+  if (!Array.isArray(tarefas)) {
+    throw new TypeError('espera um array')
+  }
+  const feitas = tarefas.filter(
+    (t) =&gt; t.concluida === true,
+  ).length
+  const total = tarefas.length
+  return { total, concluidas: feitas,
+           pendentes: total - feitas }
+}</code></pre>
+              <pre><code>it('sem concluida, conta como pendente', () =&gt; {
+  const r = resumir([{ id: 1, titulo: 'a' }])
+  expect(r.pendentes).toBe(1)
+})
+
+it('lança TypeError sem array', () =&gt; {
+  expect(() =&gt; resumir(null))
+    .toThrow(/espera um array/)
+})</code></pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- 209 -->
+        <section class="slide" data-n="209" data-tipo="explicacao" data-parte="entender" data-tempo="5 min">
+          <header class="slide-topo">
+            <h2>Testar muda o desenho do código</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <p class="pequeno">A validação estava <strong>dentro</strong> do <code>TarefaForm.vue</code>. Para testá-la de lá:</p>
+              <ol class="passos pequeno">
+                <li>montar o componente;</li>
+                <li>achar o campo e digitar;</li>
+                <li>enviar o formulário;</li>
+                <li>ler a mensagem na tela.</li>
+              </ol>
+              <p class="caixa pequeno">Quatro passos e um componente montado para conferir uma <strong>regra de texto</strong>. Funciona — mas aqui o custo não se justifica.</p>
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>O que ficou em cada arquivo</span></div>
+                <pre><code>// utils/tarefas.js — a REGRA, testável em 1 linha
+export function validarTitulo(titulo, titulosExistentes = []) { … }
+
+// TarefaForm.vue — o COMPONENTE, que mostra e avisa
+mensagem.value = validarTitulo(titulo.value, props.titulosExistentes)</code></pre>
+              </div>
+            </div>
+            <div class="pilha">
+              <table class="tabela">
+                <thead><tr><th>Não é…</th><th>É…</th></tr></thead>
+                <tbody>
+                  <tr><td>“mexer no código para ficar testável”</td><td>tirar do componente o que nunca foi dele</td></tr>
+                  <tr><td>criar uma camada a mais</td><td>dar à regra um lugar com nome</td></tr>
+                  <tr><td>trabalho extra do teste</td><td>trabalho que o teste <strong>revelou</strong></td></tr>
+                </tbody>
+              </table>
+              <p class="caixa caixa-destaque pequeno">Quando um teste é difícil de escrever, isso quase nunca é um problema do teste. É o código avisando que duas responsabilidades estão no mesmo lugar.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 210 -->
+        <section class="slide" data-n="210" data-tipo="investigacao" data-parte="entender" data-tempo="4 min">
+          <header class="slide-topo">
+            <h2>Investigação: a função que aceita qualquer coisa</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <p class="pequeno">Apague a chamada de <code>exigirTexto</code> dentro de <code>validarTitulo</code> e chame a função com seis entradas que não são texto:</p>
+              <figure class="saida-real">
+                <pre style="max-height: none"><code><span class="cmd">$ node sem-guarda.mjs</span>
+
+validarTitulo(123             ) -&gt; ""
+validarTitulo(null            ) -&gt; <span class="erro">TypeError: Cannot read properties of null (reading 'length')</span>
+validarTitulo(undefined       ) -&gt; <span class="erro">TypeError: Cannot read properties of undefined</span>
+validarTitulo({"titulo":"x"}  ) -&gt; ""
+validarTitulo([]              ) -&gt; ""
+validarTitulo(true            ) -&gt; ""</code></pre>
+                <figcaption>Real · 02/12/2026 · <code>capturas/terminal/u8-e24-sem-guarda.txt</code></figcaption>
+              </figure>
+              <p class="caixa caixa-destaque pequeno"><strong>Quatro das seis passaram</strong> — e <code>""</code> significa, no nosso código, <em>título válido</em>. Número, objeto, array e booleano foram aceitos. Nenhum erro, nenhum aviso, nada no Console.</p>
+            </div>
+            <div class="pilha">
+              <div class="dicas">
+                <details class="dica"><summary>Dica</summary><p>Por que <code>123</code> passa? Quanto vale <code>(123).length</code>? E <code>undefined &gt; 80</code>?</p></details>
+                <details class="solucao"><summary>Mostrar a causa</summary>
+                  <p class="pequeno"><code>(123).length</code> é <code>undefined</code>. <code>undefined &gt; 80</code> é <code>false</code>. A condição do limite não dispara, e a função chega ao <code>return ''</code>.</p>
+                  <p class="pequeno">Repare na inversão: <code>null</code> e <code>undefined</code> <strong>quebraram</strong> — e são os <em>menos</em> perigosos, porque aparecem na hora, com mensagem e linha. A guarda não serve para evitar que o programa quebre. Serve para os casos em que ele <strong>não</strong> quebra.</p>
+                </details>
+              </div>
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>A outra metade: NaN</span></div>
+                <pre><code>Number('abc')        // NaN
+Number('abc') &gt; 80   // false
+Number('abc') &lt; 80   // false   ← os DOIS são false
+'2' + 3              // "23"</code></pre>
+              </div>
+              <p class="caixa pequeno"><code>NaN</code> reprova qualquer comparação, inclusive consigo mesmo. Então uma guarda escrita como <code>if (Number(x) &gt; LIMITE) recusa</code> <strong>nunca recusa um NaN</strong>: um campo numérico que recebeu texto atravessa a validação inteira.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 211 -->
+        <section class="slide" data-n="211" data-tipo="ia" data-parte="pesquisar" data-tempo="3 min">
+          <header class="slide-topo">
+            <h2>Pesquisar: pedir os casos que você não pensou</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="prompt-ia">
+              <div class="prompt-ia-topo"><span>Prompt</span></div>
+              <pre><code>Esta função valida o título de uma tarefa:
+
+[cole validarTitulo aqui]
+
+Liste os casos de teste que faltam, em três grupos:
+1. limites (valores na fronteira exata da regra);
+2. entradas de tipo inesperado;
+3. casos que a regra NÃO cobre e talvez devesse.
+
+Para cada um: a entrada, o resultado esperado e por que
+importa. Não escreva o código do teste.
+Não sugira trocar Vitest por outra ferramenta.</code></pre>
+            </div>
+            <div class="pilha">
+              <table class="tabela">
+                <thead><tr><th>A resposta deve dizer</th><th>Sinal de resposta ruim</th></tr></thead>
+                <tbody>
+                  <tr><td>Exatamente 80 e exatamente 81</td><td>Só “texto longo”, sem o número</td></tr>
+                  <tr><td>Título só com espaços</td><td>Não percebe que o <code>.trim</code> está no template</td></tr>
+                  <tr><td>Número, objeto, array, booleano</td><td>Só <code>null</code> e <code>undefined</code></td></tr>
+                  <tr><td>Acentuação e emoji no limite</td><td>Ignora que <code>.length</code> conta unidades, não letras</td></tr>
+                </tbody>
+              </table>
+              <div class="caixa pequeno">
+                <h3>Verificação obrigatória</h3>
+                <p>Para cada caso sugerido, <strong>escreva o teste e rode</strong>. A IA é boa em listar fronteiras e erra com confiança no resultado esperado — ela não sabe o que a sua regra deveria fazer, só o que funções parecidas fazem.</p>
+                <p>O item 3 é o mais útil e o menos confiável: use como lista de perguntas para você decidir, não como requisito.</p>
+              </div>
+              <p class="pequeno">Onde conferir: <a href="https://vitest.dev/api/expect.html">Vitest — expect</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length">MDN — String length</a></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 212 -->
+        <section class="slide" data-n="212" data-tipo="verificacao" data-tempo="2 min">
+          <header class="slide-topo">
+            <h2>Verificação sem IA</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <ol class="passos">
+                <li>Complete: “testar é executar o programa com a intenção de ______”.</li>
+                <li>Por que <code>validarTitulo(123)</code> devolvia <code>''</code> sem a guarda?</li>
+                <li>Diante de uma função nova, qual é a <strong>primeira</strong> pergunta a fazer?</li>
+              </ol>
+            </div>
+            <div class="caixa pequeno">
+              <h3>O que esta etapa deixou pronto</h3>
+              <ul>
+                <li>Vitest instalado e configurado, com <code>test:unit</code> em modo contínuo</li>
+                <li>19 testes, 14 deles de caminho que dá errado</li>
+                <li>A regra de validação num lugar com nome, fora do componente</li>
+              </ul>
+              <h3>O que vem a seguir</h3>
+              <p>Estas funções são puras: entra um valor, sai um valor. A <strong>store</strong> não é: ela guarda estado e fala com um servidor que, no teste, não existe. Na etapa 25, os três problemas que isso cria — e o <strong>mock</strong>, que o Projeto Final cobra por nome.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="assets/slides.js"></script>
+  </body>
+</html>

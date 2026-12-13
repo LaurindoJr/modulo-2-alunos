@@ -1,0 +1,47 @@
+# A MESMA aplicação, construída duas vezes. A única diferença está no
+# src/router/index.js: import normal × () => import(...).
+
+$ cd etapas/26-teste-de-componente && npm run build   # import normal
+...
+dist/index.html                   0.62 kB │ gzip:  0.42 kB
+dist/assets/index-DvYq9TS8.css    8.28 kB │ gzip:  2.17 kB
+dist/assets/index-34qYeasS.js   170.95 kB │ gzip: 64.14 kB
+✓ built in 274ms
+
+$ cd etapas/27-build && npm run build                 # carregamento tardio
+...
+dist/index.html                               0.62 kB │ gzip:  0.42 kB
+dist/assets/NaoEncontradaView-Bfk3vxai.css    0.16 kB │ gzip:  0.14 kB
+dist/assets/TarefaView-DfBfDhvi.css           0.23 kB │ gzip:  0.16 kB
+dist/assets/SobreView-CM-SLjbY.css            0.67 kB │ gzip:  0.28 kB
+dist/assets/index-DSsh2dZx.css                7.20 kB │ gzip:  1.98 kB
+dist/assets/NaoEncontradaView-D6X_Og33.js     0.57 kB │ gzip:  0.40 kB
+dist/assets/SobreView-VR-tmDBU.js             1.16 kB │ gzip:  0.63 kB
+dist/assets/TarefaView-B2gwZ-vw.js            1.50 kB │ gzip:  0.79 kB
+dist/assets/index-BZw_eA_I.js               170.26 kB │ gzip: 64.26 kB
+✓ built in 81ms
+
+# ---------------------------------------------------------------------------
+# A CONTA, que é o ponto da etapa:
+# ---------------------------------------------------------------------------
+#
+#              import normal      tardio        diferença
+# JS inicial   170,95 kB          170,26 kB     -0,69 kB  (-0,4%)
+# JS gzip       64,14 kB           64,26 kB     +0,12 kB  (PIOROU)
+# CSS inicial    8,28 kB            7,20 kB     -1,08 kB  (-13%)
+#
+# O pacote principal praticamente NÃO MUDOU. As três telas somadas pesam
+# 3,2 kB; o resto dos 170 kB é Vue, Pinia, Vue Router e axios — e essas vão
+# no pacote principal de qualquer maneira, porque a primeira tela precisa
+# delas. O gzip até piorou alguns bytes: três arquivos pequenos comprimem
+# pior que um arquivo grande.
+#
+# O ganho real foi no CSS (-13%), porque o <style scoped> de cada tela saiu
+# do arquivo inicial.
+#
+# Conclusão honesta: carregamento tardio de rota é a técnica certa, e NESTA
+# aplicação ela quase não paga. Ela paga quando uma tela traz consigo algo
+# pesado — um editor de texto rico, uma biblioteca de gráficos, um mapa.
+#
+# A lição não é "não use". É: MEÇA ANTES. "Dividir o pacote melhora o
+# desempenho" é uma frase sem número. Com número, ela vira uma decisão.

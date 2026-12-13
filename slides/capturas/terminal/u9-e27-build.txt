@@ -1,0 +1,54 @@
+$ cd etapas/27-build
+$ npm run build
+
+
+> todo-list@0.0.0 build
+> run-s test:ci build-only
+
+
+> todo-list@0.0.0 test:ci
+> vitest run
+
+
+ RUN  v4.1.12 ~/modulo-2/etapas/27-build
+
+
+ Test Files  14 passed (14)
+      Tests  134 passed (134)
+   Start at  15:29:12
+   Duration  1.27s (transform 515ms, setup 0ms, import 1.36s, tests 590ms, environment 6.64s)
+
+
+> todo-list@0.0.0 build-only
+> vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 118 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                               0.62 kB │ gzip:  0.42 kB
+dist/assets/NaoEncontradaView-Bfk3vxai.css    0.16 kB │ gzip:  0.14 kB
+dist/assets/TarefaView-DfBfDhvi.css           0.23 kB │ gzip:  0.16 kB
+dist/assets/SobreView-CM-SLjbY.css            0.67 kB │ gzip:  0.28 kB
+dist/assets/index-DSsh2dZx.css                7.20 kB │ gzip:  1.98 kB
+dist/assets/NaoEncontradaView-D6X_Og33.js     0.57 kB │ gzip:  0.40 kB
+dist/assets/SobreView-VR-tmDBU.js             1.16 kB │ gzip:  0.63 kB
+dist/assets/TarefaView-B2gwZ-vw.js            1.50 kB │ gzip:  0.79 kB
+dist/assets/index-BZw_eA_I.js               170.26 kB │ gzip: 64.26 kB
+
+✓ built in 81ms
+
+# Leitura da lista, de baixo para cima:
+#
+# index-*.js  (170 kB)  o pacote principal: Vue, Pinia, Vue Router, axios, a
+#                       ListaView e todos os componentes. É o que o navegador
+#                       baixa para desenhar a primeira tela.
+# SobreView-*.js        pedaços separados, um por tela de carregamento tardio.
+# TarefaView-*.js       Só são pedidos quando a pessoa navega para lá.
+# NaoEncontradaView-*.js
+# *.css                 o <style scoped> de cada componente, extraído para
+#                       arquivos de estilo — o CSS também é dividido por tela.
+#
+# O build rodou os 134 testes ANTES de gerar nada: o script é
+# "run-s test:ci build-only". Teste vermelho, build nenhum.

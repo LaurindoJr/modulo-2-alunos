@@ -1,0 +1,77 @@
+$ cd etapas/27-build/dist
+$ find . -type f | sort
+
+./assets/NaoEncontradaView-Bfk3vxai.css
+./assets/NaoEncontradaView-D6X_Og33.js
+./assets/SobreView-CM-SLjbY.css
+./assets/SobreView-VR-tmDBU.js
+./assets/TarefaView-B2gwZ-vw.js
+./assets/TarefaView-DfBfDhvi.css
+./assets/index-BZw_eA_I.js
+./assets/index-DSsh2dZx.css
+./favicon.ico
+./index.html
+
+# Nenhum arquivo .vue. Procurando mesmo assim:
+$ find . -name "*.vue" | wc -l
+0
+
+$ du -sh . && du -sh ../src
+212K	.
+164K	../src
+
+# O index.html gerado, inteiro:
+$ cat index.html
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <script type="module" crossorigin src="/assets/index-BZw_eA_I.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DSsh2dZx.css">
+  </head>
+  <body>
+    <!-- O Vue monta a aplicação aqui. No ARQUIVO esta div está vazia; no DOM (Elements), cheia. -->
+    <div id="app"></div>
+    <!-- main.js é carregado como módulo ES; o Vite entrega e transforma cada import -->
+  </body>
+</html>
+
+# ---------------------------------------------------------------------------
+# E o que foi feito do SobreView.vue? Ele virou isto, num arquivo só:
+# ---------------------------------------------------------------------------
+$ wc -l ../src/views/SobreView.vue
+     139 ../src/views/SobreView.vue
+
+$ wc -c assets/SobreView-VR-tmDBU.js
+    1157 assets/SobreView-VR-tmDBU.js
+
+$ cat assets/SobreView-VR-tmDBU.js
+import{_ as e,b as t,c as n,h as r,l as i,n as a,o,p as s,r as c,t as l,u,v as d,y as f}from"./index-BZw_eA_I.js";
+var p={class:`numeros`},m={class:`numero`},h={class:`numero`},g={class:`numero`},_={class:`barra-rotulo`},
+v=[`aria-valuenow`],y=c({__name:`SobreView`,setup(c){let y=a(),{tarefas:b,concluidas:x,pendentes:S}=o(y),
+C=n(()=>b.value.length===0?0:Math.round(x.value/b.value.length*100));return(n,a)=>(r(),u(l,null,{
+titulo:e(()=>[...a[0]||=[s(`Resumo`,-1)]]),subtitulo:e(()=>[...a[1]||=[i(`p`,{class:`subtitulo`},
+`Os mesmos dados da lista, vistos de outro jeito.`,-1)]]),default:e(()=>[i(`dl`,p,[i(`div`,m,[
+a[2]||=i(`dt`,null,`Total`,-1),i(`dd`,null,t(d(b).length),1)]),i(`div`,h,[a[3]||=i(`dt`,null,
+`Concluídas`,-1),i(`dd`,null,t(d(x)),1)]),i(`div`,g,[a[4]||=i(`dt`,null,`Pendentes`,-1),i(`dd`,null,
+t(d(S)),1)])]),i(`p`,_,t(C.value)+`% concluído`,1),i(`div`,{class:`barra`,role:`progressbar`,
+"aria-valuenow":C.value,"aria-valuemin":`0`,"aria-valuemax":`100`,"aria-label":
+`Percentual de tarefas concluídas`},[i(`div`,{class:`barra-cheia`,style:f({width:`${C.value}%`})},
+null,4)],8,v)]),_:1}))}},[[`__scopeId`,`data-v-945a92cd`]]);export{y as default};
+
+# (o arquivo real tem UMA linha; quebrada aqui para caber no slide)
+#
+# Quatro coisas para apontar:
+#
+# 1. O <template> virou CHAMADAS DE FUNÇÃO. `i('dt', null, 'Total', -1)` é a
+#    linha <dt>Total</dt>. O navegador não interpreta template nenhum: ele
+#    executa funções que montam o DOM.
+# 2. Os nomes encurtaram. `createElementVNode` virou `i`; `tarefas` virou `b`.
+#    Menos bytes para baixar — e código ilegível, que é o preço.
+# 3. `data-v-945a92cd` é o <style scoped>. O estilo virou um atributo no
+#    elemento e uma regra no arquivo .css, que o build separou.
+# 4. `import {...} from "./index-*.js"` — este pedaço depende do pacote
+#    principal, onde o Vue está. O Vue vai UMA vez, não uma por tela.

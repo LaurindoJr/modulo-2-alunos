@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Etapa 27 · O que o build faz com o código</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="assets/slides.css" />
+  </head>
+  <body data-bloco="27">
+    <div class="janela">
+      <main class="palco" aria-label="Unidade 9, etapa 27: o que o build faz com o código">
+        <!-- 229 -->
+        <section class="slide" data-n="229" data-tipo="abertura" data-tempo="3 min">
+          <header class="slide-topo">
+            <h2>Onde foram os arquivos <code>.vue</code>?</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <div class="pilha">
+              <p class="lead">A aplicação roda em <code>npm run dev</code> desde o Módulo 2. O script <code>build</code> está no <code>package.json</code> desde a etapa 05 — herdado do modelo de projeto, nunca entendido. Hoje ele deixa de ser uma linha copiada.</p>
+              <figure class="saida-real">
+                <pre style="max-height: none"><code><span class="cmd">$ npm run build && ls dist/assets</span>
+
+NaoEncontradaView-Bfk3vxai.css   SobreView-VR-tmDBU.js
+NaoEncontradaView-D6X_Og33.js    TarefaView-B2gwZ-vw.js
+SobreView-CM-SLjbY.css           TarefaView-DfBfDhvi.css
+index-BZw_eA_I.js                index-DSsh2dZx.css</code></pre>
+                <figcaption>Real · 02/12/2026 · oito arquivos, nenhum <code>.vue</code></figcaption>
+              </figure>
+            </div>
+            <div class="pergunta">
+              <strong>Previsão (sem IA)</strong>
+              O navegador de quem acessa a aplicação publicada precisa entender a sintaxe do Vue —
+              <code>v-for</code>, <code>{{ }}</code>, <code>&lt;template&gt;</code>? Sim ou não, e por quê.
+            </div>
+          </div>
+        </section>
+
+        <!-- 230 -->
+        <section class="slide" data-n="230" data-tipo="explicacao" data-parte="conhecer" data-tempo="6 min">
+          <header class="slide-topo">
+            <h2>Transformar, juntar, encurtar</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <table class="tabela">
+                <thead><tr><th>O build…</th><th>Exemplo</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>transforma</strong></td><td><code>.vue</code> → JavaScript; <code>&lt;style scoped&gt;</code> → arquivo <code>.css</code></td></tr>
+                  <tr><td><strong>junta</strong></td><td>118 módulos → 4 arquivos JS</td></tr>
+                  <tr><td><strong>encurta</strong></td><td><code>createElementVNode</code> → <code>i</code>; sem espaços, sem comentários</td></tr>
+                  <tr><td><strong>divide</strong></td><td>um arquivo por tela de carregamento tardio</td></tr>
+                </tbody>
+              </table>
+              <p class="caixa pequeno"><strong>Por que o nome tem um código no fim?</strong> <code>index-BZw_eA_I.js</code> muda de nome quando o conteúdo muda. Isso permite ao servidor dizer “guarde para sempre”: nome novo, arquivo novo. Com nome fixo, a escolha seria entre guardar e mostrar a versão nova.</p>
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>package.json · o build desta etapa</span></div>
+                <pre><code>"test:ci":    "vitest run",
+"build-only": "vite build",
+"build":      "run-s test:ci build-only"</code></pre>
+              </div>
+            </div>
+            <div class="pilha">
+              <p class="caixa caixa-destaque pequeno"><strong>Teste vermelho, build nenhum.</strong> O <code>run-s</code> executa em sequência e para no primeiro que falhar. Não é zelo nosso: é o que uma esteira automatizada faz, e ela não lê mensagem — lê o <strong>código de saída</strong>.</p>
+              <table class="tabela">
+                <thead><tr><th></th><th><code>dev</code></th><th><code>build</code></th></tr></thead>
+                <tbody>
+                  <tr><td>Transforma</td><td>por arquivo, ao pedir</td><td>tudo, uma vez</td></tr>
+                  <tr><td>Encurta nomes</td><td>não</td><td>sim</td></tr>
+                  <tr><td>Rota desconhecida</td><td>devolve <code>index.html</code></td><td>— (é o servidor que decide)</td></tr>
+                  <tr><td>Resultado</td><td>nada em disco</td><td><code>dist/</code></td></tr>
+                </tbody>
+              </table>
+              <p class="pequeno"><code>dist/</code> <strong>não vai para o git</strong>. Está no <code>.gitignore</code>, como <code>node_modules</code>: é resultado, não fonte. Quem tem o código gera de novo, e um <code>dist/</code> versionado dá conflito em cada commit.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 231 -->
+        <section class="slide" data-n="231" data-tipo="demonstracao" data-parte="executar" data-tempo="7 min">
+          <header class="slide-topo">
+            <h2>O build, do começo ao fim</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <figure class="saida-real">
+              <pre style="max-height: none"><code><span class="cmd">~/modulo-2/etapas/27-build $ npm run build</span>
+
+&gt; todo-list@0.0.0 build
+&gt; run-s test:ci build-only
+                                              <span class="cmd">… 3 linhas de eco do npm</span>
+ Test Files  14 passed (14)
+      Tests  134 passed (134)
+   Duration  1.27s
+
+&gt; vite build
+vite v8.3.5 building client environment for production...
+✓ 118 modules transformed.
+dist/index.html                               0.62 kB │ gzip:  0.42 kB
+                                              <span class="cmd">… 3 arquivos .css menores</span>
+dist/assets/index-DSsh2dZx.css                7.20 kB │ gzip:  1.98 kB
+dist/assets/NaoEncontradaView-D6X_Og33.js     0.57 kB │ gzip:  0.40 kB
+dist/assets/SobreView-VR-tmDBU.js             1.16 kB │ gzip:  0.63 kB
+dist/assets/TarefaView-B2gwZ-vw.js            1.50 kB │ gzip:  0.79 kB
+dist/assets/index-BZw_eA_I.js               170.26 kB │ gzip: 64.26 kB
+
+✓ built in 81ms</code></pre>
+              <figcaption>Real · 02/12/2026 · Vite 8.3.5 · saída completa em <code>capturas/terminal/u9-e27-build.txt</code></figcaption>
+            </figure>
+            <div class="pilha">
+              <p class="pequeno"><strong>Leia a lista de baixo para cima:</strong></p>
+              <table class="tabela">
+                <thead><tr><th>No <code>dist/</code></th><th>O que é</th></tr></thead>
+                <tbody>
+                  <tr><td><code>index-*.js</code><br />170 kB</td><td>o pacote principal: Vue, Pinia, Router, axios, a <code>ListaView</code> e os componentes</td></tr>
+                  <tr><td><code>SobreView-*.js</code><br /><code>TarefaView-*.js</code></td><td>um pedaço por tela tardia, pedido só quando a pessoa navega</td></tr>
+                  <tr><td><code>*.css</code></td><td>o <code>&lt;style scoped&gt;</code> extraído — o CSS também se divide por tela</td></tr>
+                  <tr><td><code>index.html</code></td><td>reescrito com os nomes com código</td></tr>
+                </tbody>
+              </table>
+              <p class="caixa caixa-destaque pequeno">Repare na ordem: os <strong>134 testes rodaram antes</strong> de qualquer arquivo ser gerado. E <code>81ms</code> para construir — menos que os testes levaram.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 232 -->
+        <section class="slide" data-n="232" data-tipo="demonstracao" data-parte="entender" data-tempo="6 min">
+          <header class="slide-topo">
+            <h2>139 linhas de <code>.vue</code> em 1157 caracteres</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <figure class="sequencia">
+              <div role="tablist" aria-label="Estados da demonstração do slide 232">
+                <button role="tab" id="s232-t1" aria-controls="s232-p1" aria-selected="true">1 · O original</button>
+                <button role="tab" id="s232-t2" aria-controls="s232-p2" aria-selected="false">2 · O gerado</button>
+                <button role="tab" id="s232-t3" aria-controls="s232-p3" aria-selected="false">3 · Linha por linha</button>
+              </div>
+              <div role="tabpanel" id="s232-p1" aria-labelledby="s232-t1">
+                <div class="bloco-codigo">
+                  <div class="bloco-codigo-topo"><span>src/views/SobreView.vue · 139 linhas</span></div>
+                  <pre><code>&lt;dl class="numeros"&gt;
+  &lt;div class="numero"&gt;
+    &lt;dt&gt;Total&lt;/dt&gt;
+    &lt;dd&gt;{{ tarefas.length }}&lt;/dd&gt;
+  &lt;/div&gt;
+  …
+&lt;/dl&gt;
+&lt;p class="barra-rotulo"&gt;{{ percentual }}% concluído&lt;/p&gt;
+
+&lt;style scoped&gt;
+.numeros { display: flex; … }
+&lt;/style&gt;</code></pre>
+                </div>
+              </div>
+              <div role="tabpanel" id="s232-p2" aria-labelledby="s232-t2" hidden>
+                <figure class="saida-real">
+                  <pre style="max-height: none"><code><span class="cmd">$ cat dist/assets/SobreView-VR-tmDBU.js</span>
+
+import{_ as e,b as t,c as n,h as r,l as i,n as a,o,p as s,r as c,t as l,u,
+v as d,y as f}from"./index-BZw_eA_I.js";var p={class:`numeros`},
+m={class:`numero`},h={class:`numero`},g={class:`numero`},
+_={class:`barra-rotulo`},v=[`aria-valuenow`],y=c({__name:`SobreView`,
+setup(c){let y=a(),{tarefas:b,concluidas:x,pendentes:S}=o(y),
+C=n(()=&gt;b.value.length===0?0:Math.round(x.value/b.value.length*100));
+return(n,a)=&gt;(r(),u(l,null,{titulo:e(()=&gt;[...a[0]||=[s(`Resumo`,-1)]]),
+default:e(()=&gt;[i(`dl`,p,[i(`div`,m,[a[2]||=i(`dt`,null,`Total`,-1),
+i(`dd`,null,t(d(b).length),1)]),…]),i(`p`,_,t(C.value)+`% concluído`,1),
+…]),_:1}))}},[[`__scopeId`,`data-v-945a92cd`]]);export{y as default};</code></pre>
+                  <figcaption>Real · 02/12/2026 · o arquivo tem <strong>uma</strong> linha; quebrada aqui para caber · <code>capturas/terminal/u9-e27-dist.txt</code></figcaption>
+                </figure>
+              </div>
+              <div role="tabpanel" id="s232-p3" aria-labelledby="s232-t3" hidden>
+                <table class="tabela">
+                  <thead><tr><th>No <code>.vue</code></th><th>No arquivo gerado</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>&lt;dt&gt;Total&lt;/dt&gt;</code></td><td><code>i(`dt`,null,`Total`,-1)</code></td></tr>
+                    <tr><td><code>{{ tarefas.length }}</code></td><td><code>t(d(b).length)</code></td></tr>
+                    <tr><td><code>class="numeros"</code></td><td><code>p</code> (declarado uma vez, no topo)</td></tr>
+                    <tr><td><code>&lt;style scoped&gt;</code></td><td><code>data-v-945a92cd</code> + arquivo <code>.css</code></td></tr>
+                    <tr><td><code>import { computed }</code></td><td><code>n</code>, vindo de <code>index-*.js</code></td></tr>
+                  </tbody>
+                </table>
+                <p class="caixa pequeno">O <code>-1</code> no fim de <code>i(`dt`,null,`Total`,-1)</code> é uma dica do compilador: “este nó <strong>nunca muda</strong>, não precisa ser comparado em nenhuma atualização”. O compilador leu o template e descobriu isso sozinho.</p>
+              </div>
+            </figure>
+            <div class="pilha">
+              <p class="caixa caixa-destaque pequeno">Quatro coisas na aba 2: o <code>&lt;template&gt;</code> virou <strong>chamadas de função</strong>; os nomes <strong>encurtaram</strong>; o <code>scoped</code> virou um <strong>atributo</strong>; e o <code>import</code> no começo mostra que o Vue vai <strong>uma vez</strong>, no pacote principal.</p>
+              <p class="pergunta pequeno"><strong>Observe</strong>Na aba 3, por que o compilador pode afirmar que <code>&lt;dt&gt;Total&lt;/dt&gt;</code> nunca muda?</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 233 -->
+        <section class="slide" data-n="233" data-tipo="pratica" data-parte="executar" data-tempo="8 min">
+          <header class="slide-topo">
+            <h2>Prática: carregar a tela só quando ela for pedida</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <div class="atividade">
+                <dl>
+                  <dt>Ponto de partida</dt><dd>A sua cópia da etapa 26. A pasta da etapa 27 traz a solução.</dd>
+                  <dt>1</dt><dd><code>npm run build</code> e <strong>anote</strong> o tamanho do <code>index-*.js</code> e do <code>index-*.css</code>.</dd>
+                  <dt>2</dt><dd>Em <code>router/index.js</code>, troque três telas por <code>() =&gt; import('../views/X.vue')</code>. Deixe a <code>ListaView</code> com import normal.</dd>
+                  <dt>3</dt><dd><code>npm run build</code> de novo e compare com o que anotou.</dd>
+                  <dt>4</dt><dd><code>npm run preview</code>, Network aberto: navegue para <code>/resumo</code> e veja o pedido do pedaço novo.</dd>
+                  <dt>Evidência</dt><dd>Você consegue dizer, <strong>com números</strong>, se valeu a pena.</dd>
+                </dl>
+              </div>
+              <div class="dicas">
+                <details class="dica"><summary>Dica 1</summary><p>Por que a <code>ListaView</code> fica de fora? Ela é a primeira coisa que a pessoa vê. Separá-la faria o navegador pedir <strong>dois</strong> arquivos antes de desenhar qualquer coisa.</p></details>
+                <details class="dica"><summary>Dica 2</summary><p>É o <code>import()</code> do próprio JavaScript, que devolve uma promessa. O Vue Router aceita essa função no lugar do componente e cuida de esperar — nada de Vue aqui.</p></details>
+                <details class="dica"><summary>Dica 3</summary><p>Anote os números num papel <strong>antes</strong> de mudar. Comparar de memória é como o curso inteiro pediu para não fazer.</p></details>
+              </div>
+            </div>
+            <details class="solucao">
+              <summary>Mostrar solução (após a tentativa)</summary>
+              <pre><code>// A tela inicial continua com import normal:
+import ListaView from '../views/ListaView.vue'
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    { path: '/', name: 'lista', component: ListaView },
+    { path: '/resumo', name: 'resumo',
+      component: () =&gt; import('../views/SobreView.vue') },
+    { path: '/tarefa/:id', name: 'tarefa',
+      component: () =&gt; import('../views/TarefaView.vue') },
+    { path: '/:caminho(.*)*', name: 'nao-encontrada',
+      component: () =&gt; import('../views/NaoEncontradaView.vue') },
+  ],
+})</code></pre>
+              <p class="pequeno"><strong>Verificado:</strong> os 134 testes continuam passando sem nenhuma alteração. O <code>await router.isReady()</code> do <code>TarefaView.spec.js</code> já dava conta de componente assíncrono.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- 234 -->
+        <section class="slide" data-n="234" data-tipo="ia" data-parte="pesquisar" data-tempo="5 min">
+          <header class="slide-topo">
+            <h2>Pesquisar: o conselho da IA × a sua medição</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="prompt-ia">
+              <div class="prompt-ia-topo"><span>Prompt</span></div>
+              <pre><code>Tenho uma aplicação Vue 3 com Vite, Pinia, Vue Router e axios,
+quatro telas pequenas e nenhuma biblioteca de gráficos.
+O pacote principal tem 170 kB (64 kB comprimido).
+
+Liste o que reduziria esse tamanho, do maior para o menor
+efeito, e para CADA item estime quantos kB sairiam do
+pacote inicial no MEU caso.
+Se não for possível estimar sem medir, diga isso em vez
+de dar um número.</code></pre>
+            </div>
+            <div class="pilha">
+              <p class="pequeno"><strong>Confira: fizemos o item 1 da lista.</strong> <span class="suave">Medido em 02/12/2026 · <code>u9-e27-eager-vs-lazy.txt</code></span></p>
+              <table class="tabela">
+                <thead><tr><th></th><th>normal</th><th>tardio</th><th>diferença</th></tr></thead>
+                <tbody>
+                  <tr><td>JS inicial</td><td>170,95 kB</td><td>170,26 kB</td><td><strong>−0,4%</strong></td></tr>
+                  <tr><td>JS comprimido</td><td>64,14 kB</td><td>64,26 kB</td><td><strong>+0,12 kB</strong> 😬</td></tr>
+                  <tr><td>CSS inicial</td><td>8,28 kB</td><td>7,20 kB</td><td>−13%</td></tr>
+                </tbody>
+              </table>
+              <p class="caixa pequeno"><strong>Sinal de resposta ruim:</strong> dar ganho em porcentagem <strong>sem perguntar o que há dentro do pacote</strong>. Aqui as quatro telas somam 3,2 kB; o resto são as bibliotecas que a <em>primeira</em> tela precisa.</p>
+              <p class="caixa caixa-destaque pequeno">A lição não é “não use”: carregamento tardio paga quando a tela traz algo pesado — um editor rico, gráficos, um mapa. A lição é <strong>medir antes</strong>, inclusive o conselho da IA.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 235 -->
+        <section class="slide" data-n="235" data-tipo="investigacao" data-parte="entender" data-tempo="3 min">
+          <header class="slide-topo">
+            <h2>Investigação: o build que não aconteceu</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <p class="pequeno">Troque <code>TITULO_MAXIMO</code> de <code>80</code> para <code>8</code> em <code>utils/tarefas.js</code> — uma letra — e rode <code>npm run build</code>:</p>
+              <figure class="saida-real">
+                <pre style="max-height: none"><code><span class="cmd">$ npm run build</span>
+
+ ❯ src/components/__tests__/TarefaForm.spec.js (10 tests | <span class="erro">4 failed</span>)
+ ❯ src/views/__tests__/ListaView.spec.js      (12 tests | <span class="erro">1 failed</span>)
+ ❯ src/utils/__tests__/tarefas.spec.js        (14 tests | <span class="erro">3 failed</span>)
+
+<span class="erro">AssertionError: expected 'Use no máximo 8 caracteres.' to be ''</span>
+
+<span class="cmd">$ echo "código de saída: $?"</span>
+código de saída: 1
+
+<span class="cmd">$ ls dist</span>
+<span class="erro">ls: dist: No such file or directory</span></code></pre>
+                <figcaption>Real · 02/12/2026 · <code>capturas/terminal/u9-e27-build-quebra.txt</code></figcaption>
+              </figure>
+            </div>
+            <div class="pilha">
+              <p class="caixa caixa-destaque pequeno"><strong>A pasta <code>dist/</code> não existe.</strong> O build não começou.</p>
+              <table class="tabela">
+                <thead><tr><th>Três coisas aconteceram</th></tr></thead>
+                <tbody>
+                  <tr><td>Uma letra reprovou <strong>8 testes em 3 arquivos</strong> — utils, componente e tela. Nenhum deles foi escrito pensando nessa mudança.</td></tr>
+                  <tr><td>A saída diz <em>esperado</em> × <em>recebido</em>. Ninguém precisa abrir o código para entender.</td></tr>
+                  <tr><td>O <strong>código de saída é 1</strong>. Esteira automatizada não lê mensagem: lê o código, e 1 significa “não publique”.</td></tr>
+                </tbody>
+              </table>
+              <div class="dicas">
+                <details class="dica"><summary>E se o build viesse primeiro?</summary><p>Haveria uma pasta <code>dist/</code> pronta, com o defeito dentro, esperando alguém publicar. A ordem <code>test:ci</code> → <code>build-only</code> é o que impede isso de existir.</p></details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 236 -->
+        <section class="slide" data-n="236" data-tipo="verificacao" data-tempo="2 min">
+          <header class="slide-topo">
+            <h2>Verificação sem IA · e a armadilha do <code>preview</code></h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <ol class="passos">
+                <li>O que existe dentro de <code>dist/</code>, e por que não há <code>.vue</code> lá?</li>
+                <li>Por que o nome do arquivo gerado tem um código no fim?</li>
+                <li><code>npm run preview</code> responde <strong>200</strong> em <code>/resumo</code>, e não existe arquivo chamado <code>resumo</code> em <code>dist/</code>. Como?</li>
+              </ol>
+            </div>
+            <div class="caixa pequeno">
+              <h3>O <code>preview</code> passa numa prova que a produção reprova</h3>
+              <table class="tabela">
+                <thead><tr><th>Ele pega</th><th>Ele esconde</th></tr></thead>
+                <tbody>
+                  <tr><td>Caminho absoluto quebrado</td><td><strong>O 404 em rota interna</strong></td></tr>
+                  <tr><td>Variável de ambiente ausente</td><td>A origem da API em produção</td></tr>
+                  <tr><td>Código que vivia do recarregamento do Vite</td><td></td></tr>
+                  <tr><td>Peso real, já minificado</td><td></td></tr>
+                </tbody>
+              </table>
+              <h3>O que vem a seguir</h3>
+              <p>O que ele esconde é a <strong>etapa 28</strong>: o 404 que a etapa 16 mostrou, agora resolvido; a variável de ambiente que já está escrita dentro do arquivo; e o json-server, que não sobe junto porque não é um arquivo — é um programa.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="assets/slides.js"></script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+# A variável de ambiente NÃO é lida quando a página roda. Ela é SUBSTITUÍDA
+# no momento do build. A prova está no arquivo gerado.
+
+# ---------------------------------------------------------------------------
+# 1. Build SEM a variável. O service cai na reserva (localhost:3000).
+# ---------------------------------------------------------------------------
+$ cd etapas/28-deploy
+$ rm -rf dist && npm run build-only
+dist/assets/index-BZw_eA_I.js               170.26 kB │ gzip: 64.26 kB
+
+$ grep -o 'http://localhost:3000' dist/assets/index-BZw_eA_I.js | head -1
+http://localhost:3000
+
+# O endereço está escrito como TEXTO dentro do JavaScript publicado.
+
+# ---------------------------------------------------------------------------
+# 2. Build COM a variável, como o Render faria pelo render.yaml.
+# ---------------------------------------------------------------------------
+$ VITE_API_URL=https://todo-list-api.exemplo.com npm run build-only
+dist/assets/index-C7PnamxV.js               170.28 kB │ gzip: 64.27 kB
+
+$ grep -o 'https://todo-list-api.exemplo.com' dist/assets/index-C7PnamxV.js | head -1
+https://todo-list-api.exemplo.com
+
+$ grep -c 'import.meta.env' dist/assets/index-C7PnamxV.js
+0
+
+$ grep -o 'localhost:3000' dist/assets/index-C7PnamxV.js | head -1
+(nada)
+
+# ---------------------------------------------------------------------------
+# Quatro leituras, e a quarta amarra a etapa 27:
+# ---------------------------------------------------------------------------
+#
+# 1. `import.meta.env` aparece ZERO vezes no arquivo publicado. Não sobrou
+#    nenhuma consulta: o Vite trocou a expressão pelo valor, como um
+#    localizar-e-substituir, antes de empacotar.
+#
+# 2. `localhost:3000` DESAPARECEU. Com o valor fixado, o `?? 'http://localhost:3000'`
+#    virou código inalcançável, e o build removeu. Por isso trocar a variável
+#    exige CONSTRUIR DE NOVO: não há nada para reconfigurar em produção.
+#
+# 3. O endereço da API é público. Ele está no JavaScript que qualquer pessoa
+#    baixa. Serve para configuração — nunca para chave, senha ou token.
+#
+# 4. O NOME DO ARQUIVO MUDOU: index-BZw_eA_I.js → index-C7PnamxV.js.
+#    É o hash da etapa 27 funcionando: conteúdo diferente, nome diferente.
+#    Quem tinha a versão antiga em cache recebe a nova sem precisar limpar
+#    nada — porque está pedindo outro arquivo.

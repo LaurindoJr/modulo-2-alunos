@@ -1,0 +1,48 @@
+# Configuração de publicação no Render, em arquivo em vez de no painel.
+#
+# Por que em arquivo? Porque configuração feita a cliques não vai para o git,
+# ninguém revisa e ninguém lembra. Este arquivo é lido pelo Render quando o
+# repositório é conectado como Blueprint.
+#
+# As duas linhas que importam estão no fim, e são a resposta ao 404 que a
+# etapa 16 mostrou.
+
+services:
+  - type: web
+    # `static` é site estático: o Render só entrega arquivos. Não há Node
+    # rodando em produção — o Node foi usado para CONSTRUIR, na oficina.
+    runtime: static
+    name: todo-list
+    # O comando roda na máquina do Render, a cada envio para o branch.
+    # Repare no `npm ci`, e não `npm install`: instalação reproduzível, do
+    # package-lock.json, como o bloco 4 do Módulo 2 ensinou.
+    buildCommand: npm ci && npm run build
+    # A pasta que vai ser publicada. É o resultado do build, não o código.
+    staticPublishPath: ./dist
+
+    envVars:
+      # Em produção o endereço da API não é localhost. Este valor é usado
+      # DURANTE O BUILD — o Vite o escreve dentro do arquivo .js gerado.
+      # Trocar aqui exige um novo build, não só um reinício.
+      - key: VITE_API_URL
+        value: https://todo-list-api.exemplo.com
+
+    # ---------------------------------------------------------------------
+    # A REGRA DE REESCRITA: o que resolve o 404 em rota interna.
+    # ---------------------------------------------------------------------
+    #
+    # Sem ela, pedir /resumo faz o servidor procurar um ARQUIVO chamado
+    # "resumo" dentro de dist/. Não existe — a aplicação tem uma única
+    # página, e /resumo é um endereço que só existe depois que o
+    # JavaScript roda.
+    #
+    # `rewrite` devolve o conteúdo de /index.html mantendo o endereço na
+    # barra. O Vue Router lê esse endereço e desenha a tela certa.
+    #
+    # NÃO use `redirect`: ele muda o endereço para "/", e a pessoa que
+    # recebeu um link de /tarefa/2 cai na lista — perdendo justamente o
+    # que o link tinha de específico.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

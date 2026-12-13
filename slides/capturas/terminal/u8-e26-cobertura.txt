@@ -1,0 +1,66 @@
+$ cd etapas/26-teste-de-componente
+$ npm run test:coverage
+
+ Test Files  14 passed (14)
+      Tests  134 passed (134)
+   Start at  15:37:57
+   Duration  1.45s (transform 675ms, setup 0ms, import 1.67s, tests 732ms, environment 6.85s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   93.72 |     95.2 |   91.25 |   95.17 |                   
+ src               |      90 |      100 |   66.66 |   88.88 |                   
+  App.vue          |      90 |      100 |   66.66 |   88.88 | 35                
+ src/stores        |   88.77 |    84.37 |   88.88 |   90.47 |                   
+  filtros.js       |   84.37 |    94.44 |   77.77 |   85.71 | 64-67             
+  tarefas.js       |   89.28 |       50 |   93.33 |    91.3 | 41-43,85          
+ src/views         |   93.75 |    95.65 |      88 |   96.61 |                   
+  ListaView.vue    |    87.5 |    93.33 |      75 |   93.33 | 57                
+  TarefaView.vue   |   92.59 |    94.73 |      90 |   95.83 | 38                
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 93.72% ( 239/255 )
+Branches     : 95.2% ( 159/167 )
+Functions    : 91.25% ( 73/80 )
+Lines        : 95.17% ( 217/228 )
+================================================================================
+
+# ===========================================================================
+# EXPERIÊNCIA: quanto a cobertura cai quando testes são removidos?
+# (todos os números medidos nesta pasta, nesta ordem)
+# ===========================================================================
+#
+#   removido                              testes   instruções   piso de 80%
+#   ---------------------------------------------------------------------
+#   nada                                    134      93,72%     passa
+#   PainelCartao.spec.js (7 testes)         127      93,33%     passa
+#   + os 2 specs de store (34 testes)        93      85,49%     passa
+#   + os 2 specs de tela (21 testes)         72      36,07%     REPROVA
+#
+# Leia essa tabela com atenção, porque ela desmonta a métrica:
+#
+# 1. Apagar um arquivo inteiro de teste mexeu 0,39 ponto. Apagar os 34 testes
+#    de store — justamente o que o Projeto Final cobra — deixou a cobertura
+#    em 85%, ACIMA DO PISO. O piso não protege contra desleixo; protege
+#    contra catástrofe.
+#
+# 2. A queda brutal (85% → 36%) veio dos testes de TELA. Eles montam a
+#    aplicação quase inteira, então um único teste de tela "cobre" dezenas de
+#    arquivos de passagem — sem afirmar nada sobre a maioria deles.
+#
+# 3. Junte 1 e 2 e aparece a inversão: a cobertura premia o teste que executa
+#    muito código, e o valor de diagnóstico está no teste que executa POUCO.
+#    Quando um teste de tela reprova, ele diz "algo na aplicação quebrou".
+#    Quando `recusa título vazio` reprova, ele diz onde.
+#
+# Então para que serve a cobertura? Para achar o que ninguém OLHOU. A coluna
+# "Uncovered Line #s" é a parte útil do relatório; a porcentagem no fim é a
+# parte que vira meta e deixa de significar qualquer coisa.
+#
+# Um teste que passa e não afirma nada aumenta a cobertura e não aumenta a
+# confiança:
+#
+#     expect(validarTitulo('x')).toBeDefined()   // cobre, não garante

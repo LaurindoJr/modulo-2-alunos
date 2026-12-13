@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Etapa 25 · Testar a store e dublar a API</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="assets/slides.css" />
+  </head>
+  <body data-bloco="25">
+    <div class="janela">
+      <main class="palco" aria-label="Unidade 8, etapa 25: testar a store e dublar a API">
+        <!-- 213 -->
+        <section class="slide" data-n="213" data-tipo="abertura" data-tempo="3 min">
+          <header class="slide-topo">
+            <h2>Testar o que fala com um servidor que não existe</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <div class="pilha">
+              <p class="lead">A etapa 24 testou funções puras: entra um valor, sai um valor. A store não é assim — ela <strong>guarda estado</strong> e <strong>chama a API</strong>. É o centro da aplicação, e é o que o enunciado do Projeto Final cobra por nome: <em>“testes unitários para a store”</em> e <em>“mock de chamadas à API”</em>.</p>
+              <table class="tabela">
+                <thead><tr><th>Problema novo</th><th>Solução</th></tr></thead>
+                <tbody>
+                  <tr><td>A store precisa de um Pinia ativo</td><td><code>setActivePinia(createPinia())</code></td></tr>
+                  <tr><td>Ela chama um servidor que não está no ar</td><td><code>vi.mock</code> no <strong>service</strong></td></tr>
+                  <tr><td>Um teste vê o estado deixado pelo outro</td><td>Pinia novo em cada <code>beforeEach</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pergunta">
+              <strong>Previsão (sem IA)</strong>
+              Para testar que <code>carregar()</code> funciona, vocês precisam subir o json-server
+              antes de rodar o teste? Se sim, por quê; se não, o que entra no lugar dele?
+            </div>
+          </div>
+        </section>
+
+        <!-- 214 -->
+        <section class="slide" data-n="214" data-tipo="explicacao" data-parte="conhecer" data-tempo="6 min">
+          <header class="slide-topo">
+            <h2>Dublar o service, não o axios</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>stores/__tests__/tarefas.spec.js · o preparo</span></div>
+                <pre><code>vi.mock('../../services/tarefasApi', async (importarOriginal) =&gt; {
+  const original = await importarOriginal()
+  return {
+    ...original,              // mantém mensagemDeErro de verdade
+    listarTarefas: vi.fn(),   // estas quatro viram dublês
+    criarTarefa: vi.fn(), alterarTarefa: vi.fn(), apagarTarefa: vi.fn(),
+  }
+})
+beforeEach(() =&gt; {
+  setActivePinia(createPinia())   // Pinia NOVO
+  vi.clearAllMocks()             // dublês limpos
+  localStorage.clear()
+})</code></pre>
+              </div>
+              <p class="caixa pequeno"><code>vi.mock</code> é <strong>içado para o topo</strong> do arquivo: vale mesmo escrito depois dos imports — e não adianta pôr condição em volta dele.</p>
+            </div>
+            <div class="pilha">
+              <table class="tabela">
+                <thead><tr><th>Dublar o…</th><th>Significa imitar</th><th>Quando</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>service</strong></td><td>4 funções nossas</td><td>Sempre que der</td></tr>
+                  <tr><td>axios</td><td>o protocolo HTTP</td><td>Só para testar o service</td></tr>
+                  <tr><td>a rede</td><td>um servidor</td><td>Outro tipo de teste</td></tr>
+                </tbody>
+              </table>
+              <p class="caixa caixa-destaque pequeno">A pergunta do teste é <strong>“a store se comporta bem quando a API responde X?”</strong>. Para isso, o service é a fronteira certa.</p>
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>Escolhendo a resposta, teste a teste</span></div>
+                <pre><code>listarTarefas.mockResolvedValue([…])          // deu certo
+listarTarefas.mockRejectedValue({ request: {} }) // API fora do ar
+listarTarefas.mockRejectedValue({ response: { status: 500 } })
+listarTarefas.mockResolvedValueOnce([…])      // só a próxima</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 215 -->
+        <section class="slide" data-n="215" data-tipo="demonstracao" data-parte="executar" data-tempo="8 min">
+          <header class="slide-topo">
+            <h2>O carregando, observado no meio da requisição</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <figure class="sequencia">
+              <div role="tablist" aria-label="Estados da demonstração da etapa 25">
+                <button role="tab" id="s215-t1" aria-controls="s215-p1" aria-selected="true">1 · Deu certo</button>
+                <button role="tab" id="s215-t2" aria-controls="s215-p2" aria-selected="false">2 · No meio</button>
+                <button role="tab" id="s215-t3" aria-controls="s215-p3" aria-selected="false">3 · A API caiu</button>
+                <button role="tab" id="s215-t4" aria-controls="s215-p4" aria-selected="false">4 · 67 verdes</button>
+              </div>
+              <div role="tabpanel" id="s215-p1" aria-labelledby="s215-t1">
+                <div class="bloco-codigo">
+                  <div class="bloco-codigo-topo"><span>O teste mais simples da store</span></div>
+                  <pre><code>it('guarda na store o que a API devolveu', async () =&gt; {
+  // Arrange
+  listarTarefas.mockResolvedValue(criarTarefas())
+  const store = useTarefasStore()
+
+  // Act
+  await store.carregar()
+
+  // Assert
+  expect(store.tarefas).toHaveLength(2)
+  expect(store.erro).toBe('')
+  expect(listarTarefas).toHaveBeenCalledTimes(1)
+})</code></pre>
+                </div>
+                <p class="legenda">A última asserção é sobre o dublê, não sobre a store: ela prova que a API foi chamada <strong>uma</strong> vez, e não duas.</p>
+              </div>
+              <div role="tabpanel" id="s215-p2" aria-labelledby="s215-t2" hidden>
+                <div class="bloco-codigo">
+                  <div class="bloco-codigo-topo"><span>Olhar a store com a requisição no ar</span></div>
+                  <pre><code>it('liga o carregando antes da resposta e desliga depois', async () =&gt; {
+  // Uma promessa que NÓS resolvemos quando quisermos:
+  let responder
+  listarTarefas.mockReturnValue(
+    new Promise((resolve) =&gt; { responder = resolve }),
+  )
+  const store = useTarefasStore()
+
+  const emAndamento = store.carregar()   // SEM await
+
+  expect(store.carregando).toBe(true)    // durante
+
+  responder(criarTarefas())              // a resposta chega
+  await emAndamento
+
+  expect(store.carregando).toBe(false)   // depois
+  expect(store.tarefas).toHaveLength(2)
+})</code></pre>
+                </div>
+                <p class="legenda">É a única forma de testar um estado que existe <strong>só no meio</strong> de uma operação. Sem o <code>await</code>, o teste consegue olhar o intervalo.</p>
+              </div>
+              <div role="tabpanel" id="s215-p3" aria-labelledby="s215-t3" hidden>
+                <div class="bloco-codigo">
+                  <div class="bloco-codigo-topo"><span>O teste que vale: a API fora do ar</span></div>
+                  <pre><code>it('guarda a mensagem de erro e esvazia a lista quando a API falha', async () =&gt; {
+  // A forma da falha é a que o axios produz quando ninguém atende.
+  listarTarefas.mockRejectedValue({ request: {} })
+  const store = useTarefasStore()
+
+  await store.carregar()
+
+  expect(store.erro).toMatch(/npm run api/)
+  expect(store.tarefas).toEqual([])
+  expect(store.carregando).toBe(false)   // o finally rodou mesmo com falha
+})</code></pre>
+                </div>
+                <p class="legenda">A terceira asserção é a mais importante e a que ninguém escreve: se o <code>finally</code> faltasse, a tela ficaria <strong>carregando para sempre</strong>.</p>
+              </div>
+              <div role="tabpanel" id="s215-p4" aria-labelledby="s215-t4" hidden>
+                <figure class="saida-real">
+                  <pre style="max-height: none"><code><span class="cmd">~/modulo-2/etapas/25-teste-de-store $ npx vitest run</span>
+
+ RUN  v4.1.12
+
+ Test Files  6 passed (6)
+      Tests  67 passed (67)
+   Duration  553ms (environment 2.20s)</code></pre>
+                  <figcaption>Real · 02/12/2026 · 6 arquivos: utils (2), services (1), stores (3)</figcaption>
+                </figure>
+                <p class="legenda">Dos 67, <strong>34</strong> são de store. Nenhum deles sobe o json-server.</p>
+              </div>
+            </figure>
+            <div class="pilha">
+              <p class="caixa caixa-destaque pequeno">A aba 3 é o teste que o Projeto Final cobra. Repare que ele <strong>não precisa</strong> da API fora do ar: ele <em>pede</em> que ela esteja. Com o servidor de verdade, provocar essa falha seria desligar o processo no meio do teste.</p>
+              <p class="pergunta pequeno"><strong>Observe</strong>Na aba 2, o que acontece se trocarmos <code>mockReturnValue</code> por <code>mockResolvedValue</code>?</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 216 -->
+        <section class="slide" data-n="216" data-tipo="pratica" data-parte="executar" data-tempo="11 min">
+          <header class="slide-topo">
+            <h2>Prática: cada action, nos dois desfechos</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <div class="atividade">
+                <dl>
+                  <dt>Ponto de partida</dt><dd>A sua cópia da etapa 24, com <code>jsdom</code> instalado e <code>environment: 'jsdom'</code> no <code>vitest.config.js</code>. A pasta da etapa 25 traz a solução.</dd>
+                  <dt>1</dt><dd><code>adicionar</code>: um teste que dá certo (a tarefa entra com o id do servidor) e um que falha (<strong>a lista não muda</strong> e aparece a mensagem).</dd>
+                  <dt>2</dt><dd><code>remover</code>: os mesmos dois desfechos.</dd>
+                  <dt>3</dt><dd><code>alternar</code> com um id que não está na lista: a API <strong>não</strong> deve ser chamada.</dd>
+                  <dt>Evidência</dt><dd>Todo teste de falha confere <strong>duas</strong> coisas: a mensagem apareceu <em>e</em> os dados não foram corrompidos.</dd>
+                </dl>
+              </div>
+              <div class="dicas">
+                <details class="dica"><summary>Dica 1</summary><p>Para testar uma falha, você precisa de uma lista antes. Carregue com <code>mockResolvedValue</code>, <code>await store.carregar()</code>, e só então dubla a ação para falhar.</p></details>
+                <details class="dica"><summary>Dica 2</summary><p><code>expect(apagarTarefa).not.toHaveBeenCalled()</code> prova que o código <strong>não</strong> fez algo. Asserção negativa é a que pega a guarda que alguém apagou.</p></details>
+                <details class="dica"><summary>Dica 3</summary><p>Uma fábrica (<code>function criarTarefas()</code>) em vez de um array no topo do arquivo: assim um teste não altera os dados do seguinte.</p></details>
+              </div>
+            </div>
+            <details class="solucao">
+              <summary>Mostrar solução (após a tentativa)</summary>
+              <pre><code>it('mantém a lista intacta quando a criação falha',
+  async () =&gt; {
+    // … a lista já carregada, como nos testes acima
+    criarTarefa.mockRejectedValue({
+      response: { status: 500 },
+    })
+    await store.adicionar('Não vai entrar')
+
+    expect(store.tarefas).toHaveLength(2)
+    expect(store.erro).toBe(
+      'A API respondeu 500 ao tentar criar a tarefa.',
+    )
+    expect(store.salvando).toBe(false)
+  })</code></pre>
+              <pre><code>it('não chama a API para um id que não está na lista',
+  async () =&gt; {
+    // … a lista já carregada
+    await store.alternar(404)
+
+    expect(alterarTarefa).not.toHaveBeenCalled()
+    expect(store.erro).toBe('')  // não é erro
+  })</code></pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- 217 -->
+        <section class="slide" data-n="217" data-tipo="explicacao" data-parte="entender" data-tempo="4 min">
+          <header class="slide-topo">
+            <h2>O <code>storeToRefs</code>, provado em vez de contado</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>Dois testes no fim de tarefas.spec.js</span></div>
+                <pre><code>it('deixa a cópia presa no valor antigo', async () =&gt; {
+  listarTarefas.mockResolvedValue(criarTarefas())
+  const store = useTarefasStore()
+
+  const { tarefas } = store          // sem storeToRefs
+
+  await store.carregar()
+
+  expect(store.tarefas).toHaveLength(2)   // a store mudou
+  expect(tarefas).toHaveLength(0)         // a cópia, NÃO
+})</code></pre>
+              </div>
+              <p class="caixa caixa-destaque pequeno">Este teste <strong>passa</strong>. É um teste que documenta o defeito, não que o protege — e é o jeito mais curto de explicar o <code>storeToRefs</code> sem abrir o navegador.</p>
+            </div>
+            <div class="pilha">
+              <p class="pequeno">Por que a cópia fica presa? Porque a action <strong>substitui</strong> o array:</p>
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>stores/tarefas.js</span></div>
+                <pre><code>tarefas.value = await listarTarefas()   // array NOVO</code></pre>
+              </div>
+              <p class="pequeno">Quem desestruturou guardou o array <em>que existia naquele instante</em>. A store passou a apontar para outro, e a cópia não tem como saber. <strong>Nenhum erro, nenhum aviso no console.</strong></p>
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>Com storeToRefs</span></div>
+                <pre><code>const { tarefas } = storeToRefs(store)
+await store.carregar()
+expect(tarefas.value).toHaveLength(2)   // acompanha</code></pre>
+              </div>
+              <p class="caixa pequeno">A regra, em uma linha: <strong>estado e getters</strong> passam por <code>storeToRefs</code>; <strong>actions</strong> saem direto, porque função não é reativa.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 218 -->
+        <section class="slide" data-n="218" data-tipo="investigacao" data-parte="entender" data-tempo="4 min">
+          <header class="slide-topo">
+            <h2>Investigação: o teste que parou de detectar</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <p class="pequeno">Duas experiências com o <strong>mesmo</strong> arquivo. A diferença é só <em>onde</em> fica o <code>setActivePinia</code>.</p>
+              <figure class="saida-real">
+                <pre style="max-height: none"><code><span class="cmd"># 1. Apagando setActivePinia de todo</span>
+ ❯ tarefas.spec.js (16 tests | <span class="erro">16 failed</span>)
+<span class="erro">Error: [🍍]: "getActivePinia()" was called but there was no active Pinia.</span>
+
+<span class="cmd"># 2. Mantendo a linha, mas FORA do beforeEach (um Pinia por arquivo)</span>
+ ❯ tarefas.spec.js (16 tests | <span class="erro">3 failed</span> | 13 passed)
+     <span class="erro">× segundo teste: encontra a store vazia</span>
+     <span class="erro">× primeiro teste: deixa duas tarefas na store</span>
+     <span class="erro">× deixa a cópia presa no valor antigo</span></code></pre>
+                <figcaption>Real · 02/12/2026 · <code>capturas/terminal/u8-e25-isolamento.txt</code></figcaption>
+              </figure>
+            </div>
+            <div class="pilha">
+              <div class="dicas">
+                <details class="dica"><summary>Dica</summary><p>Qual das duas experiências é mais perigosa — a que reprova 16 de 16, ou a que reprova 3 de 16?</p></details>
+                <details class="solucao"><summary>Mostrar a causa</summary>
+                  <p class="pequeno"><strong>A segunda.</strong> A primeira é chata e fácil: a mensagem diz exatamente o que falta, e ninguém passa dali. A segunda deixa 13 testes verdes e o arquivo parecendo quase certo — e a falha não fala de isolamento, fala de “tarefas que apareceram do nada”.</p>
+                  <p class="pequeno">Uma store é um <strong>singleton dentro de um Pinia</strong>. Um Pinia por arquivo significa uma store para todos os testes do arquivo.</p>
+                </details>
+              </div>
+              <p class="caixa caixa-destaque pequeno">Olhe a <strong>terceira</strong> linha vermelha da experiência 2. É o teste do slide anterior — o que prova a falha do <code>storeToRefs</code>. Com o estado sujo, ele reprova por outro motivo, e a lição que ele existia para registrar <strong>simplesmente deixa de ser verificada</strong>.</p>
+              <p class="pequeno">O segundo teste da lista é pior de outra forma: ele depende de <em>qual teste rodou antes</em>. Com <code>--sequence.shuffle</code>, o resultado muda de execução para execução — e aí não é teste, é sorteio.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 219 -->
+        <section class="slide" data-n="219" data-tipo="ia" data-parte="pesquisar" data-tempo="2 min">
+          <header class="slide-topo">
+            <h2>Pesquisar: o que falta testar nesta store</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="prompt-ia">
+              <div class="prompt-ia-topo"><span>Prompt</span></div>
+              <pre><code>Esta é uma store Pinia (setup store) e os testes dela:
+
+[cole stores/tarefas.js]
+[cole a lista de nomes dos testes, só os nomes]
+
+Aponte comportamentos NÃO cobertos, citando a
+documentação do Pinia. Para cada um: o que pode dar
+errado na prática e qual asserção pegaria.
+
+Não escreva os testes. Não sugira createTestingPinia
+nem trocar de biblioteca.</code></pre>
+            </div>
+            <div class="pilha">
+              <table class="tabela">
+                <thead><tr><th>A resposta deve dizer</th><th>Sinal de resposta ruim</th></tr></thead>
+                <tbody>
+                  <tr><td>Duas ações ao mesmo tempo (<code>salvando</code>)</td><td>Só repete o que já está testado</td></tr>
+                  <tr><td><code>contarPor</code> com valor inesperado</td><td>Não percebe que é função, não getter</td></tr>
+                  <tr><td><code>reiniciar</code> depois de um erro</td><td>Sugere testar <code>$reset</code>, que não existe aqui</td></tr>
+                </tbody>
+              </table>
+              <div class="caixa pequeno">
+                <h3>Verificação obrigatória</h3>
+                <p>Mandar <strong>só os nomes</strong> dos testes, e não o arquivo inteiro, é de propósito: força a IA a raciocinar sobre a store e não a resumir o que já existe. Se ela sugerir algo já coberto, o problema é o prompt.</p>
+                <p>Conferir cada sugestão contra <a href="https://pinia.vuejs.org/core-concepts/">Pinia — Core concepts</a>.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 220 -->
+        <section class="slide" data-n="220" data-tipo="verificacao" data-tempo="2 min">
+          <header class="slide-topo">
+            <h2>Verificação sem IA</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <ol class="passos">
+                <li>Por que dublamos o <strong>service</strong> e não o axios?</li>
+                <li>O que o <code>setActivePinia(createPinia())</code> no <code>beforeEach</code> impede?</li>
+                <li>Num teste de ação que <strong>falha</strong>, quais duas coisas precisam ser conferidas?</li>
+              </ol>
+            </div>
+            <div class="caixa pequeno">
+              <h3>O que esta etapa deixou pronto</h3>
+              <ul>
+                <li>34 testes de store, nenhum deles subindo o json-server</li>
+                <li>O dublê do service, com <code>mensagemDeErro</code> real</li>
+                <li>Isolamento entre testes, e o motivo dele</li>
+                <li>O ambiente <code>jsdom</code>, por causa do <code>localStorage</code></li>
+              </ul>
+              <h3>O que vem a seguir</h3>
+              <p>Tudo o que testamos até aqui foi <strong>estado</strong>. Mas o estado certo com a tela errada não serve para ninguém: um <code>@submit</code> sem <code>.prevent</code>, uma mensagem que existe no script e nunca aparece. Na etapa 26, o teste passa a perguntar <strong>o que a pessoa vê</strong>.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="assets/slides.js"></script>
+  </body>
+</html>

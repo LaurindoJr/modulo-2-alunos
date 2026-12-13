@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Etapa 26 · Teste de componente</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="assets/slides.css" />
+  </head>
+  <body data-bloco="26">
+    <div class="janela">
+      <main class="palco" aria-label="Unidade 8, etapa 26: teste de componente e o topo da pirâmide">
+        <!-- 221 -->
+        <section class="slide" data-n="221" data-tipo="abertura" data-tempo="3 min">
+          <header class="slide-topo">
+            <h2>Estado certo, tela errada</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <div class="pilha">
+              <p class="lead">Os 67 testes da etapa 25 provam que a store guarda a mensagem de erro. <strong>Nenhum deles</strong> prova que essa mensagem chega à tela. O teste sobe um degrau: deixa de perguntar “o estado ficou certo?” e passa a perguntar <strong>“o que a pessoa vê e consegue fazer?”</strong>.</p>
+              <table class="tabela">
+                <thead><tr><th>Erro que o teste de função não pega</th><th>Onde mora</th></tr></thead>
+                <tbody>
+                  <tr><td><code>@submit</code> sem <code>.prevent</code></td><td>template</td></tr>
+                  <tr><td><code>:disabled</code> ligado ao campo errado</td><td>template</td></tr>
+                  <tr><td>Mensagem que existe no script e nunca aparece</td><td>os dois</td></tr>
+                  <tr><td><code>aria-invalid</code> que parou de mudar</td><td>template</td></tr>
+                </tbody>
+              </table>
+              <p class="caixa pequeno">Lembre o SFC em três camadas (Unidade 4): <code>script</code> é comportamento, <code>template</code> é estrutura, <code>style</code> é apresentação. O teste de componente exercita as duas primeiras <strong>juntas</strong> — e é por isso que ele vê o que o anterior não vê.</p>
+            </div>
+            <div class="pergunta">
+              <strong>Previsão (sem IA)</strong>
+              Vamos escrever um teste que clica em “Adicionar” e confere a mensagem de erro.
+              Depois de <code>await botao.trigger('click')</code>, a tela já está atualizada?
+            </div>
+          </div>
+        </section>
+
+        <!-- 222 -->
+        <section class="slide" data-n="222" data-tipo="explicacao" data-parte="conhecer" data-tempo="6 min">
+          <header class="slide-topo">
+            <h2><code>mount</code>, e a regra que vale para todo arquivo</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>A forma de todo teste de componente</span></div>
+                <pre><code>import { flushPromises, mount } from '@vue/test-utils'
+
+const tela = mount(TarefaForm, {
+  props: { titulosExistentes: [], salvando: false },
+})
+
+await tela.get('input').setValue('Nova tarefa')   // imita digitar
+await tela.get('form').trigger('submit')          // imita enviar
+
+expect(tela.emitted('criar')).toEqual([['Nova tarefa']])</code></pre>
+              </div>
+              <table class="tabela">
+                <thead><tr><th>Ferramenta</th><th>Para</th></tr></thead>
+                <tbody>
+                  <tr><td><code>get()</code></td><td>achar — e <strong>reprovar</strong> se não achar</td></tr>
+                  <tr><td><code>find()</code></td><td>achar, aceitando não existir</td></tr>
+                  <tr><td><code>setValue</code> / <code>trigger</code></td><td>imitar a pessoa</td></tr>
+                  <tr><td><code>emitted()</code></td><td>ler o que o componente avisou</td></tr>
+                  <tr><td><code>setProps()</code></td><td>imitar o pai mudando de ideia</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pilha">
+              <p class="caixa caixa-destaque pequeno"><strong>Nenhuma asserção olha o estado interno</strong> — só a tela e os eventos. Teste que espia o <code>ref</code> quebra quando o componente é reescrito <em>sem mudar de comportamento</em>.</p>
+              <table class="tabela">
+                <thead><tr><th>❌ Frágil</th><th>✅ Sobre comportamento</th></tr></thead>
+                <tbody>
+                  <tr><td><code>tela.vm.titulo</code></td><td><code>campo.element.value</code></td></tr>
+                  <tr><td><code>tela.vm.mensagem</code></td><td><code>tela.get('#erro-tarefa').text()</code></td></tr>
+                  <tr><td><code>tela.html()</code> inteiro</td><td><code>tela.text()</code> contém a frase</td></tr>
+                </tbody>
+              </table>
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>E quando há requisição no meio</span></div>
+                <pre><code>await tela.get('button').trigger('click')
+await flushPromises()        // espera as promessas pendentes
+expect(tela.findAll('li')).toHaveLength(3)</code></pre>
+              </div>
+              <p class="pequeno"><code>trigger</code> espera o Vue <strong>redesenhar</strong>; <code>flushPromises</code> espera a <strong>fila de promessas</strong> esvaziar. Esquecer a segunda reprova teste com o código certo.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 223 -->
+        <section class="slide" data-n="223" data-tipo="demonstracao" data-parte="executar" data-tempo="8 min">
+          <header class="slide-topo">
+            <h2>A API falha de propósito, e a mensagem aparece</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <figure class="sequencia">
+              <div role="tablist" aria-label="Estados da demonstração da etapa 26">
+                <button role="tab" id="s223-t1" aria-controls="s223-p1" aria-selected="true">1 · Os 4 estados</button>
+                <button role="tab" id="s223-t2" aria-controls="s223-p2" aria-selected="false">2 · Ação que falha</button>
+                <button role="tab" id="s223-t3" aria-controls="s223-p3" aria-selected="false">3 · Duas telas</button>
+                <button role="tab" id="s223-t4" aria-controls="s223-p4" aria-selected="false">4 · 134 verdes</button>
+              </div>
+              <div role="tabpanel" id="s223-p1" aria-labelledby="s223-t1">
+                <div class="bloco-codigo">
+                  <div class="bloco-codigo-topo"><span>views/__tests__/ListaView.spec.js · dois dos quatro</span></div>
+                  <pre><code>it('1. carregando: mostra o aviso e não mostra a lista', async () =&gt; {
+  listarTarefas.mockReturnValue(new Promise(() =&gt; {}))  // nunca resolve
+  const store = useTarefasStore()
+  store.carregar()
+  const tela = mount(ListaView, { global: GLOBAL })
+  await flushPromises()
+
+  expect(tela.text()).toContain('Carregando tarefas…')
+  expect(tela.find('ul.lista').exists()).toBe(false)
+  expect(tela.find('form').exists()).toBe(false)
+})
+
+it('2. falhou: mostra a mensagem da API e o botão de tentar de novo', async () =&gt; {
+  listarTarefas.mockRejectedValue({ request: {} })
+  …
+  expect(tela.text()).toMatch(/npm run api/)
+  expect(tela.get('button').text()).toBe('Tentar de novo')
+})</code></pre>
+                </div>
+                <p class="legenda">A promessa que <strong>nunca resolve</strong> congela a tela no estado de carregamento — é como se segura um instante para examiná-lo.</p>
+              </div>
+              <div role="tabpanel" id="s223-p2" aria-labelledby="s223-t2" hidden>
+                <div class="bloco-codigo">
+                  <div class="bloco-codigo-topo"><span>A diferença que o Módulo 6 ensinou, agora fixada</span></div>
+                  <pre><code>it('mostra o aviso sem derrubar a lista quando criar falha', async () =&gt; {
+  const { tela } = await comListaCarregada()
+  criarTarefa.mockRejectedValue({ response: { status: 500 } })
+
+  await tela.get('#nova-tarefa').setValue('Vai falhar')
+  await tela.get('form').trigger('submit')
+  await flushPromises()
+
+  expect(tela.text()).toContain('A API respondeu 500 ao tentar criar a tarefa.')
+  expect(tela.findAll('li')).toHaveLength(2)   // a lista CONTINUA lá
+})</code></pre>
+                </div>
+                <p class="legenda">Quando a <strong>busca</strong> falha não há lista para mostrar. Quando uma <strong>ação</strong> falha, há — e derrubá-la seria punir a pessoa por um erro do servidor.</p>
+              </div>
+              <div role="tabpanel" id="s223-p3" aria-labelledby="s223-t3" hidden>
+                <div class="bloco-codigo">
+                  <div class="bloco-codigo-topo"><span>A prova de que o estado mora na store</span></div>
+                  <pre><code>it('uma ação numa tela muda os números da outra', async () =&gt; {
+  …
+  const lista  = mount(ListaView, { global: GLOBAL })
+  const resumo = mount(SobreView, { global: GLOBAL })
+  await flushPromises()
+  expect(resumo.text()).toContain('50% concluído')
+
+  // remover a pendente, pela ListaView
+  await lista.findAll('button[aria-label^="Remover"]')[0].trigger('click')
+  await flushPromises()
+
+  expect(lista.findAll('li')).toHaveLength(1)
+  expect(resumo.text()).toContain('100% concluído')   // acompanhou
+})</code></pre>
+                </div>
+                <p class="legenda">Dois componentes montados <strong>separadamente</strong>, lendo a mesma verdade. Com <code>carregando</code> e <code>erro</code> dentro da <code>ListaView</code>, este teste não existiria.</p>
+              </div>
+              <div role="tabpanel" id="s223-p4" aria-labelledby="s223-t4" hidden>
+                <figure class="saida-real">
+                  <pre style="max-height: none"><code><span class="cmd">~/modulo-2/etapas/26-teste-de-componente $ npx vitest run</span>
+
+ RUN  v4.1.12
+
+ Test Files  14 passed (14)
+      Tests  134 passed (134)
+   Duration  1.56s (transform 684ms, tests 780ms)</code></pre>
+                  <figcaption>Real · 02/12/2026 · 14 arquivos. A <strong>primeira</strong> execução depois do <code>npm ci</code> é bem mais lenta: o Vite ainda está otimizando as dependências.</figcaption>
+                </figure>
+                <table class="tabela">
+                  <thead><tr><th>Etapa</th><th>Testes</th></tr></thead>
+                  <tbody>
+                    <tr><td>24</td><td>19</td></tr>
+                    <tr><td>25</td><td>67</td></tr>
+                    <tr><td><strong>26</strong></td><td><strong>134</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </figure>
+            <div class="pilha">
+              <p class="caixa caixa-destaque pequeno">A <strong>aba 2</strong> é o item que o enunciado do Projeto Final lista por nome: <em>“mock de chamadas à API”</em>. O aluno faz a API falhar de propósito e verifica a mensagem <strong>na tela</strong>.</p>
+              <p class="pergunta pequeno"><strong>Observe</strong>Na aba 3, quem avisou o Resumo de que uma tarefa foi removida na outra tela?</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 224 -->
+        <section class="slide" data-n="224" data-tipo="pratica" data-parte="executar" data-tempo="11 min">
+          <header class="slide-topo">
+            <h2>Prática: eventos, e uma ação que falha</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <div class="atividade">
+                <dl>
+                  <dt>Ponto de partida</dt><dd>A sua cópia da etapa 25, com <code>@vue/test-utils</code> instalado. A pasta da etapa 26 traz a solução.</dd>
+                  <dt>1</dt><dd><code>TarefaItem</code>: três testes — a caixa marcada para tarefa concluída, <code>alternar</code> emitido com o id, <code>remover</code> emitido com o id.</dd>
+                  <dt>2</dt><dd>Um teste provando que o título é tratado como <strong>texto</strong>: título <code>&lt;b&gt;negrito&lt;/b&gt;</code> não deve virar um <code>&lt;b&gt;</code> no DOM.</dd>
+                  <dt>3</dt><dd>Na <code>ListaView</code>: a <strong>remoção</strong> falha, a tarefa continua na tela e o aviso aparece.</dd>
+                  <dt>Evidência</dt><dd>Nenhuma asserção usa <code>tela.vm</code>. Todas olham tela ou eventos.</dd>
+                </dl>
+              </div>
+              <div class="dicas">
+                <details class="dica"><summary>Dica 1</summary><p>O <code>TarefaItem</code> usa <code>&lt;RouterLink&gt;</code>, que só existe com o roteador instalado. Para este teste, um dublê basta: <code>{ template: '&lt;a&gt;&lt;slot /&gt;&lt;/a&gt;' }</code> em <code>global.stubs</code>.</p></details>
+                <details class="dica"><summary>Dica 2</summary><p>Três botões “Remover” numa lista são indistinguíveis — a não ser pelo <code>aria-label</code>. Use <code>findAll('button[aria-label^="Remover"]')</code>. A acessibilidade que a etapa 13 pediu está pagando aqui.</p></details>
+                <details class="dica"><summary>Dica 3</summary><p>Um <em>helper</em> <code>montar()</code> no topo do arquivo, devolvendo os elementos que todo teste usa, serve ao DRY <strong>e</strong> documenta a interface do componente num lugar só.</p></details>
+              </div>
+            </div>
+            <details class="solucao">
+              <summary>Mostrar solução (após a tentativa)</summary>
+              <pre><code>it('trata o título como TEXTO, não como HTML', () =&gt; {
+  // Impede “melhorar” o componente com v-html.
+  const { tela } = montar({
+    ...TAREFA, titulo: '&lt;b&gt;negrito&lt;/b&gt;',
+  })
+
+  expect(tela.text()).toContain('&lt;b&gt;negrito&lt;/b&gt;')
+  expect(tela.find('li b').exists()).toBe(false)
+})</code></pre>
+              <pre><code>it('mantém a tarefa na tela quando a remoção falha',
+  async () =&gt; {
+    const { tela } = await comListaCarregada()
+    apagarTarefa.mockRejectedValue({
+      response: { status: 404 },
+    })
+    const seletor = 'button[aria-label^="Remover"]'
+
+    await tela.findAll(seletor)[0].trigger('click')
+    await flushPromises()
+
+    expect(tela.findAll('li')).toHaveLength(2)
+    expect(tela.text()).toMatch(/404/)
+  })</code></pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- 225 -->
+        <section class="slide" data-n="225" data-tipo="explicacao" data-parte="entender" data-tempo="5 min">
+          <header class="slide-topo">
+            <h2>O que a cobertura <em>não</em> diz</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <p class="pequeno">Cobertura mede quanto do código foi <strong>executado</strong>. Não mede se ele está correto:</p>
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>Um teste que não afirma nada</span></div>
+                <pre><code>expect(validarTitulo('x')).toBeDefined()
+// passa · cobre a função · não garante absolutamente nada</code></pre>
+              </div>
+              <figure class="saida-real">
+                <pre style="max-height: none"><code><span class="cmd">$ npm run test:coverage</span>
+Statements   : 93.72% ( 239/255 )
+Branches     : 95.2%  ( 159/167 )
+Functions    : 91.25% ( 73/80 )
+Lines        : 95.17% ( 217/228 )</code></pre>
+                <figcaption>Real · 02/12/2026 · piso de 80% nas quatro métricas</figcaption>
+              </figure>
+            </div>
+            <div class="pilha">
+              <p class="pequeno"><strong>Medido nesta pasta</strong>, removendo testes em etapas:</p>
+              <table class="tabela">
+                <thead><tr><th>Removido</th><th>Testes</th><th>Instruções</th><th>Piso 80%</th></tr></thead>
+                <tbody>
+                  <tr><td>nada</td><td>134</td><td>93,72%</td><td>passa</td></tr>
+                  <tr><td>1 spec (7 testes)</td><td>127</td><td>93,33%</td><td>passa</td></tr>
+                  <tr><td>+ os 2 de store (34)</td><td>93</td><td><strong>85,49%</strong></td><td>passa</td></tr>
+                  <tr><td>+ os 2 de tela (21)</td><td>72</td><td>36,07%</td><td><strong>reprova</strong></td></tr>
+                </tbody>
+              </table>
+              <p class="caixa caixa-destaque pequeno">Apagar os <strong>34 testes de store</strong> deixa a cobertura em 85%, <strong>acima do piso</strong>. O piso não protege contra desleixo; protege contra catástrofe.</p>
+              <p class="caixa pequeno">A queda de 85% para 36% vem dos testes de <strong>tela</strong>: um só “cobre” dezenas de arquivos de passagem. Daí a inversão — a cobertura premia quem executa <strong>muito</strong> código, e o diagnóstico está em quem executa <strong>pouco</strong>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 226 -->
+        <section class="slide" data-n="226" data-tipo="investigacao" data-parte="entender" data-tempo="3 min">
+          <header class="slide-topo">
+            <h2>Investigação: a cópia local do <code>defineModel</code></h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <p class="pequeno">O <code>AlternarTema</code> usa <code>defineModel</code> (etapa 14). Clique nele num teste e pergunte: o botão muda <strong>antes</strong> de o pai responder ao evento?</p>
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>O que a turma supõe</span></div>
+                <pre><code>await botao.trigger('click')
+expect(botao.attributes('aria-pressed')).toBe('false')
+//  ↑ "props são somente leitura, quem manda é o pai"</code></pre>
+              </div>
+              <figure class="saida-real">
+                <pre style="max-height: none"><code><span class="erro">AssertionError: expected 'true' to be 'false'</span>
+
+Expected: "false"
+Received: "true"</code></pre>
+                <figcaption>Real · 02/12/2026 · o teste reprovou, e <strong>o teste estava errado</strong></figcaption>
+              </figure>
+            </div>
+            <div class="pilha">
+              <div class="dicas">
+                <details class="dica"><summary>Dica</summary><p>O <code>defineModel</code> chegou no Vue 3.4. Antes dele, a forma era <code>prop</code> + <code>emit</code> escritos à mão. O comportamento é o mesmo?</p></details>
+                <details class="solucao"><summary>Mostrar a causa</summary>
+                  <p class="pequeno"><strong>Não é o mesmo.</strong> O <code>defineModel</code> guarda uma <strong>cópia local</strong> do valor e a atualiza na hora, emitindo o evento em paralelo. Com <code>prop</code> + <code>emit</code> manuais, a tela só mudava quando o pai devolvesse o novo valor.</p>
+                  <p class="pequeno">É diferença de <strong>comportamento</strong>, não de estilo — e não aparece em nenhum lugar até alguém testar.</p>
+                </details>
+              </div>
+              <p class="caixa caixa-destaque pequeno">E há um detalhe mais fino, também verificado: a cópia local só é substituída quando a prop <strong>muda de valor</strong>. Reenviar <code>false</code> quando já era <code>false</code> <strong>não desfaz o clique</strong> — o pai que ignora o evento não reverte a tela.</p>
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>Os dois testes que ficaram no arquivo</span></div>
+                <pre><code>it('muda na hora, sem esperar a resposta do pai', …)
+it('a cópia local sobrevive quando o pai reenvia o mesmo valor', …)
+it('a cópia local é substituída quando a prop realmente muda', …)</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 227 -->
+        <section class="slide" data-n="227" data-tipo="explicacao" data-parte="pesquisar" data-tempo="2 min">
+          <header class="slide-topo">
+            <h2>O topo da pirâmide, e o que o Projeto Final <em>não</em> pede</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <table class="tabela">
+                <thead><tr><th>Nível</th><th>Nosso projeto</th><th>Projeto Final</th></tr></thead>
+                <tbody>
+                  <tr><td>Unitário · função</td><td>19 → 67 testes</td><td><strong>cobra</strong></td></tr>
+                  <tr><td>Unitário · store</td><td>34 testes</td><td><strong>cobra por nome</strong></td></tr>
+                  <tr><td>Componente</td><td>67 testes</td><td>cobra indiretamente</td></tr>
+                  <tr><td>Ponta a ponta (E2E)</td><td>nenhum</td><td><strong>não pede</strong></td></tr>
+                </tbody>
+              </table>
+              <p class="caixa caixa-destaque pequeno"><strong>E2E está fora do escopo do Projeto Final.</strong> Isso é uma decisão, não um esquecimento — e está dito aqui para ninguém gastar tempo no lugar errado nem achar que faltou algo.</p>
+            </div>
+            <div class="pilha">
+              <p class="pequeno">O que é: um teste E2E abre um <strong>navegador de verdade</strong>, sobe a aplicação e a API, e clica como uma pessoa. Ferramentas: <strong>Cypress</strong> (usado pelo material da unidade) e <strong>Playwright</strong>.</p>
+              <table class="tabela">
+                <thead><tr><th>E2E pega</th><th>E2E custa</th></tr></thead>
+                <tbody>
+                  <tr><td>O fluxo inteiro, de ponta a ponta</td><td>Dois servidores no ar</td></tr>
+                  <tr><td>A integração real com a API</td><td>Minutos, não milissegundos</td></tr>
+                  <tr><td>O que só quebra no navegador</td><td>Falha por porta, animação, rede</td></tr>
+                </tbody>
+              </table>
+              <p class="pequeno">O Projeto Final cobra <strong>store</strong> e <strong>mock</strong> — base e meio da pirâmide, onde um projeto desse tamanho tem o melhor retorno. Saber que o topo existe e onde ele fica basta por ora.</p>
+              <p class="pequeno">Referências: <a href="https://docs.cypress.io/">Cypress</a> · <a href="https://playwright.dev/docs/intro">Playwright</a> · <a href="https://vuejs.org/guide/scaling-up/testing.html#e2e-testing">Vue — E2E Testing</a></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 228 -->
+        <section class="slide" data-n="228" data-tipo="verificacao" data-tempo="2 min">
+          <header class="slide-topo">
+            <h2>Verificação sem IA · fecho da Unidade 8</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <ol class="passos">
+                <li>Por que um teste não deve olhar <code>tela.vm</code>?</li>
+                <li>Qual a diferença entre <code>await trigger(...)</code> e <code>await flushPromises()</code>?</li>
+                <li>A cobertura é de 85% e os testes de store foram todos apagados. O piso de 80% acusa?</li>
+              </ol>
+            </div>
+            <div class="caixa pequeno">
+              <h3>O que a Unidade 8 deixou pronto</h3>
+              <ul>
+                <li>134 testes em 1,56 s, com piso de cobertura de 80%</li>
+                <li>Teste de função, de store e de componente, cada um com seu alcance</li>
+                <li>Dublê do service (e do axios, para testar o service)</li>
+                <li>O caminho de erro testado em todos os três níveis</li>
+              </ul>
+              <h3>O que vem a seguir</h3>
+              <p>A aplicação funciona e está protegida. Mas ela só existe em <code>npm run dev</code> — <strong>nunca foi construída para valer</strong>. Na <strong>Unidade 9</strong>: o que o build faz com o código, e o que acontece quando ele vai para um servidor.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="assets/slides.js"></script>
+  </body>
+</html>

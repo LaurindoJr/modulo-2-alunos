@@ -1,6 +1,7 @@
 // Navegação e recursos dos slides dos Módulos 2 e 3. Sem dependências; funciona aberto do disco.
 // Módulo 2: blocos 1–5 (slides 1–60). Módulo 3: etapas 06–14 (slides 61–132).
 // Unidade 5: etapas 15–17 (133–156). Unidade 6: 18–20 (157–180). Unidade 7: 21–23 (181–204).
+// Unidade 8: etapas 24–26 (205–228). Unidade 9: etapas 27–28 (229–244).
 // Um arquivo por bloco ou etapa.
 // Teclas: ←/→ (ou PageUp/PageDown/Espaço) navegam · N notas · L modo leitura · T tema · ? ajuda
 
@@ -13,6 +14,8 @@
     5: { rotulo: 'Etapa', ultimoSlide: 156 },
     6: { rotulo: 'Etapa', ultimoSlide: 180 },
     7: { rotulo: 'Etapa', ultimoSlide: 204 },
+    8: { rotulo: 'Etapa', ultimoSlide: 228 },
+    9: { rotulo: 'Etapa', ultimoSlide: 244 },
   }
   const LARGURA_PALCO = 1600
   const ALTURA_PALCO = 900
@@ -41,6 +44,11 @@
     { n: 21, modulo: 7, nome: 'A primeira store', arquivo: 'etapa-21.html' },
     { n: 22, modulo: 7, nome: 'State, getters, actions', arquivo: 'etapa-22.html' },
     { n: 23, modulo: 7, nome: 'Várias stores', arquivo: 'etapa-23.html' },
+    { n: 24, modulo: 8, nome: 'O primeiro teste', arquivo: 'etapa-24.html' },
+    { n: 25, modulo: 8, nome: 'Testar a store', arquivo: 'etapa-25.html' },
+    { n: 26, modulo: 8, nome: 'Testar componentes', arquivo: 'etapa-26.html' },
+    { n: 27, modulo: 9, nome: 'O que o build faz', arquivo: 'etapa-27.html' },
+    { n: 28, modulo: 9, nome: 'Publicar', arquivo: 'etapa-28.html' },
   ]
   const ROTULOS = {
     abertura: 'Abertura',

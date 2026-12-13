@@ -90,6 +90,36 @@ Telas feitas com Chromium 1600×900 (janela de 920×760), Vue 3.5.44, Vue Router
 
 Capturas com Pinia 3.0.4.
 
+### Unidade 8 — testes de frontend (etapas 24 a 26), 02/12/2026
+
+| Arquivo | Slide | Conteúdo |
+|---|---|---|
+| `terminal/u8-e24-primeiro-teste.txt` | 207 | `npx vitest run --reporter=verbose`: os 19 testes nomeados por comportamento |
+| `terminal/u8-e24-sem-guarda.txt` | 210 | `validarTitulo` sem guarda: 4 de 6 entradas inválidas passam como “título válido”; `NaN` reprovando as duas comparações |
+| `terminal/u8-e25-isolamento.txt` | 218 | Duas experiências: sem Pinia (16/16 reprovam, erro claro) × um Pinia por arquivo (3/16, silencioso) |
+| `terminal/u8-e26-cobertura.txt` | 226 | Cobertura medida removendo testes em etapas: 93,72% → 93,33% → 85,49% → 36,07% |
+
+Capturas com Vitest 4.1.12, `@vue/test-utils` 2.5.0, jsdom 30 e `@vitest/coverage-v8` 4.1.11.
+Contagens de teste por etapa: **19** (etapa 24), **67** (etapa 25), **134** (etapa 26).
+
+### Unidade 9 — build e deploy (etapas 27 e 28), 02/12/2026
+
+| Arquivo | Slide | Conteúdo |
+|---|---|---|
+| `terminal/u9-e27-build.txt` | 231 | `npm run build` inteiro: os 134 testes antes, e a lista de arquivos gerados com os pedaços por tela |
+| `terminal/u9-e27-dist.txt` | 232 | `dist/` listada, `index.html` gerado e o `SobreView.vue` compilado — 139 linhas de SFC em 1157 caracteres |
+| `terminal/u9-e27-eager-vs-lazy.txt` | 234 | A medição que contraria a expectativa: carregamento tardio deixou o pacote inicial 0,4% menor e o comprimido 0,12 kB **maior** |
+| `terminal/u9-e27-build-quebra.txt` | 235 | Uma letra alterada reprova 8 testes em 3 arquivos, código de saída 1 e `dist/` inexistente |
+| `terminal/u9-e27-preview.txt` | 236 | `vite preview` responde 200 em `/resumo` por causa do fallback embutido — a prova que a produção reprova |
+| `terminal/u9-e28-fallback.txt` | 239 | O mesmo servidor, 404 e 200, com `--spa` de diferença; e o `.js` inexistente continuando 404 |
+| `terminal/u9-e28-env-no-build.txt` | 241 | O endereço da API achado com `grep` dentro do `.js` publicado; `import.meta.env` zerado; o hash do arquivo mudando |
+| `terminal/u9-e28-json-server.txt` | 243 | `dist/` sem `db.json`, `json-server` em `devDependencies` e as três saídas para a API em produção |
+
+Capturas com Vite 8.3.5 e Node 24.19.0. Os códigos HTTP foram medidos com
+`curl -o /dev/null -w "%{http_code} %{content_type}"`, servindo `dist/` com
+`etapas/ferramentas/servidor-local.mjs` — o mesmo servidor das etapas 01, 02, 06 e 16, agora com a
+opção `--spa`.
+
 Capturas com json-server 1.0.0-beta.15 e Axios 1.21.1. Os estados de carregamento e de erro foram
 provocados segurando ou abortando a requisição no navegador — o equivalente ao Slow 3G e ao Ctrl+C
 no terminal da API.

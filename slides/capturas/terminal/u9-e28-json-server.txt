@@ -1,0 +1,60 @@
+# A aplicação sobe. A API não vai com ela.
+
+$ ls dist/
+assets
+favicon.ico
+index.html
+
+$ find dist -name "db.json"
+(nenhum resultado: 0 arquivos)
+
+$ grep -rl "json-server" dist/ 2>/dev/null | wc -l
+0
+
+# E onde está o db.json, então?
+$ ls -la db.json && head -4 db.json
+-rw-r--r--@ 358 db.json
+{
+  "tarefas": [
+    { "id": 1, "titulo": "Criar uma segunda store para o tema", "concluida": true },
+    { "id": 2, "titulo": "Fazer uma store usar a outra", "concluida": false },
+
+# O json-server é uma dependência de DESENVOLVIMENTO:
+$ node -e "const p=require(\"./package.json\"); console.log(\"dependencies:\", Object.keys(p.dependencies).join(\", \")); console.log(\"json-server em devDependencies:\", \"json-server\" in p.devDependencies)"
+dependencies: axios, pinia, vue, vue-router
+json-server em devDependencies: true
+
+# ---------------------------------------------------------------------------
+# A conclusão, dita com todas as palavras:
+# ---------------------------------------------------------------------------
+#
+# Publicar `dist/` numa hospedagem estática publica a INTERFACE. A API fica
+# de fora, e não por esquecimento: `dist/` só tem arquivos para o navegador,
+# e o json-server é um PROGRAMA que precisa de Node rodando. Hospedagem
+# estática não roda Node — ela entrega arquivos.
+#
+# Resultado se nada for feito: a página abre, bonita, e mostra a mensagem
+# "Não foi possível falar com a API" — a mesma da etapa 19, agora em
+# produção. A aplicação está certa; o que falta é a API existir.
+#
+# Três saídas, em ordem de esforço:
+#
+# 1. PUBLICAR A API SEPARADO. Um segundo serviço, do tipo Node (não estático),
+#    rodando `json-server`. Dois endereços, e aí entram CORS e a variável
+#    VITE_API_URL apontando para o endereço real. É o desenho de verdade.
+#    Atenção: em plano gratuito o disco costuma ser efêmero — o db.json
+#    volta ao estado inicial a cada reinício. Para demonstração, serve.
+#
+# 2. UMA API SIMULADA HOSPEDADA. Serviços que devolvem JSON a partir de um
+#    arquivo que você envia. Menos controle, zero manutenção.
+#
+# 3. GUARDAR NO NAVEGADOR. Trocar a camada `services/` por localStorage e
+#    publicar só o estático. É honesto para um exercício e muda o produto:
+#    os dados deixam de ser compartilhados entre pessoas e dispositivos.
+#    Repare que a camada de serviço da etapa 20 é o que torna essa troca
+#    viável — ela isola o HTTP num arquivo só.
+#
+# O que NÃO funciona, e é a tentativa mais comum: copiar o db.json para
+# dentro de dist/ e apontar a API para ele. Um arquivo estático responde a
+# GET e só: POST, PATCH e DELETE não existem. A lista aparece e nada mais
+# funciona.

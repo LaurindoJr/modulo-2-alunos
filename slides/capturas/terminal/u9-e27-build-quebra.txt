@@ -1,0 +1,63 @@
+# Mudança de uma letra em src/utils/tarefas.js: TITULO_MAXIMO de 80 para 8.
+$ npm run build
+
+
+> todo-list@0.0.0 build
+> run-s test:ci build-only
+
+
+> todo-list@0.0.0 test:ci
+> vitest run
+
+
+ RUN  v4.1.12 ~/modulo-2/etapas/27-build
+
+ ❯ src/components/__tests__/TarefaForm.spec.js (10 tests | 4 failed) 195ms
+     × emite criar com o título digitado 82ms
+     × tira os espaços das pontas antes de emitir — v-model.trim 1ms
+     × mostra a mensagem e NÃO emite quando o título já existe 21ms
+     × apaga a mensagem quando a pessoa corrige e envia 2ms
+ ❯ src/views/__tests__/ListaView.spec.js (12 tests | 1 failed) 138ms
+     × mostra o aviso sem derrubar a lista quando criar falha 23ms
+ ❯ src/utils/__tests__/tarefas.spec.js (14 tests | 3 failed) 6ms
+     × aceita um título novo e devolve mensagem vazia 3ms
+     × recusa título repetido ignorando maiúsculas e minúsculas 1ms
+     × funciona sem receber a lista de títulos existentes 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/utils/__tests__/tarefas.spec.js > validarTitulo > aceita um título novo e devolve mensagem vazia
+AssertionError: expected 'Use no máximo 8 caracteres.' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ Use no máximo 8 caracteres.
+
+ ❯ src/utils/__tests__/tarefas.spec.js:28:22
+     26|
+     27|     // Assert
+     28|     expect(mensagem).toBe('')
+       |                      ^
+     29|   })
+     30|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+$ echo "código de saída: $?"
+código de saída: 1
+
+$ ls dist
+ls: dist: No such file or directory
+
+# A pasta dist/ NÃO EXISTE. O build não começou.
+#
+# Três coisas aconteceram aqui, e vale nomear cada uma:
+#
+# 1. Uma mudança de UMA letra reprovou 8 testes em TRÊS arquivos diferentes —
+#    utils, componente e tela. Nenhum deles foi escrito pensando nessa
+#    mudança; é a rede funcionando.
+# 2. A saída diz "esperado '' / recebido 'Use no máximo 8 caracteres.'".
+#    Ninguém precisa abrir o código para entender o que mudou.
+# 3. O código de saída é 1. Esteira automatizada não lê mensagem: ela lê o
+#    código de saída, e 1 significa "não publique".

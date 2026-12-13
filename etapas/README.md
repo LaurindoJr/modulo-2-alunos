@@ -61,10 +61,32 @@ Também precisam de dois terminais.
 | `22-state-getters-actions` | 189–196 | Getters, `$patch` e `reiniciar()` | O `$patch` vira uma entrada na Timeline |
 | `23-varias-stores` | 197–204 | Três stores por assunto e `$subscribe` | Busca e tema sobrevivem ao F5 |
 
+## Unidade 8 — testes de frontend (etapas de 40 min)
+
+| Etapa | Slides | O que a turma monta | Evidência de conclusão |
+|---|---|---|---|
+| `24-primeiro-teste` | 205–212 | Vitest configurado; testes de `validarTitulo` e `resumir`, com limites e `toThrow` | `npx vitest run` com 19 testes verdes, 14 deles de caminho de erro; a regra fora do componente |
+| `25-teste-de-store` | 213–220 | `setActivePinia` por teste, `vi.mock` do service, cada action nos dois desfechos | 67 testes verdes **com o json-server desligado**; teste de falha confere mensagem **e** dados |
+| `26-teste-de-componente` | 221–228 | `mount`, `flushPromises`, roteador de verdade numa view, cobertura com piso de 80% | 134 testes em ~1,6 s; `npm run test:coverage` acima do piso; nenhuma asserção usa `tela.vm` |
+
+Estas três etapas **não precisam da API no ar**: os testes trocam o service por um dublê. A suíte
+é cumulativa (19 → 67 → 134). A etapa 24 roda em `environment: 'node'`; da 25 em diante, em
+`jsdom`, por causa do `localStorage`.
+
+## Unidade 9 — build e deploy (etapas de 40 min)
+
+| Etapa | Slides | O que a turma monta | Evidência de conclusão |
+|---|---|---|---|
+| `27-build` | 229–236 | `npm run build` como portão (`run-s test:ci build-only`); carregamento tardio de três telas, medido | `dist/` aberta e explicada; os dois builds comparados **com números no papel**; com teste vermelho, `dist/` não existe |
+| `28-deploy` | 237–244 | `render.yaml` com `rewrite`, `.env.example` e as três saídas para a API | Rota interna respondendo **200** num servidor que não é o `vite preview`; `import.meta.env` ausente do arquivo publicado |
+
+A etapa 28 resolve o 404 que a **etapa 16** mostrou. Publicar de verdade é **opcional**: o
+obrigatório roda inteiro na sua máquina, com `node ../ferramentas/servidor-local.mjs dist --spa`.
+
 ## Como usar uma etapa
 
 Etapas 01 a 03, 06 e 07 não têm dependências: abra o `index.html` (ou rode o script) direto da
-pasta. Nas etapas 04, 05 e 08 a 23, `node_modules/` não acompanha a pasta:
+pasta. Nas etapas 04, 05 e 08 a 28, `node_modules/` não acompanha a pasta:
 
 ```bash
 cd 08-projeto-sfc
@@ -73,6 +95,10 @@ npm run dev
 ```
 
 `npm ci` instala exatamente as versões de `package-lock.json` (verificadas com Node 24 LTS e npm 11).
+
+Nas etapas 24 a 28, os comandos do dia são `npx vitest run` (ou `npm run test:unit`, em modo
+contínuo), `npm run test:coverage` a partir da 26 e `npm run build` nas 27 e 28. A primeira
+execução depois do `npm ci` é bem mais lenta, porque o Vite ainda está otimizando as dependências.
 
 ## Ferramentas
 
@@ -84,3 +110,13 @@ node ../ferramentas/servidor-local.mjs
 ```
 
 Porta padrão 8088. Se estiver ocupada, a mensagem explica como escolher outra.
+
+A partir da **etapa 28** ele aceita uma pasta como argumento e a opção `--spa`:
+
+```bash
+node ../ferramentas/servidor-local.mjs dist --spa
+```
+
+Sem `--spa` (o padrão), um caminho que não é arquivo recebe **404** — é o que a etapa 16 mostra.
+Com `--spa`, um caminho **sem extensão** que não é arquivo recebe o `index.html` com **200**, que é
+a regra de reescrita de qualquer hospedagem estática. Caminhos com extensão continuam dando 404.

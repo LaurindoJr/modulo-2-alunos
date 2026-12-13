@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Etapa 28 · Publicar: o servidor, o ambiente e a API</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="assets/slides.css" />
+  </head>
+  <body data-bloco="28">
+    <div class="janela">
+      <main class="palco" aria-label="Unidade 9, etapa 28: publicar a aplicação">
+        <!-- 237 -->
+        <section class="slide" data-n="237" data-tipo="abertura" data-tempo="3 min">
+          <header class="slide-topo">
+            <h2>O 404 da etapa 16 volta — doze etapas depois</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <div class="pilha">
+              <p class="lead">Na etapa 16 vimos isto e deixamos a explicação para depois. “Depois” é hoje: a mesma saída, a mesma pasta, e agora a solução.</p>
+              <figure class="saida-real">
+                <pre style="max-height: none"><code><span class="cmd">$ PORTA=8090 node ../../ferramentas/servidor-local.mjs</span>
+Servindo ~/modulo-2/etapas/28-deploy/dist
+Modo arquivos: caminho que não é arquivo recebe 404.
+
+/                                  -&gt; 200 text/html
+<span class="erro">/resumo                            -&gt; 404 text/plain</span>
+<span class="erro">/tarefa/2                          -&gt; 404 text/plain</span>
+/assets/SobreView-VR-tmDBU.js      -&gt; 200 text/javascript</code></pre>
+                <figcaption>Real · 02/12/2026 · a mesma pasta <code>dist/</code> que o <code>preview</code> servia sem erro</figcaption>
+              </figure>
+              <p class="pequeno">O <code>npm run preview</code> da etapa 27 respondia <strong>200</strong> em <code>/resumo</code>. Este servidor responde 404. A pasta é a mesma.</p>
+            </div>
+            <div class="pergunta">
+              <strong>Previsão (sem IA)</strong>
+              O defeito está no Vue Router, no build, ou em nenhum dos dois?
+              E se estiver em nenhum dos dois — <strong>onde</strong>?
+            </div>
+          </div>
+        </section>
+
+        <!-- 238 -->
+        <section class="slide" data-n="238" data-tipo="explicacao" data-parte="conhecer" data-tempo="5 min">
+          <header class="slide-topo">
+            <h2>Hospedagem estática entrega arquivos</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <p class="caixa caixa-destaque pequeno">A hospedagem estática <strong>não roda Node</strong>. Ela recebe a pasta <code>dist/</code> e entrega os arquivos que alguém pedir. É tudo. O Node foi usado na oficina — para construir.</p>
+              <table class="tabela">
+                <thead><tr><th>O que acontece onde</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Na máquina do serviço, uma vez por envio:</strong> <code>npm ci</code> → <code>vitest run</code> → <code>vite build</code> → sobra <code>dist/</code></td></tr>
+                  <tr><td><strong>Em produção, a cada visita:</strong> um servidor entrega <code>index.html</code>, <code>.js</code> e <code>.css</code>. Nenhum código nosso roda no servidor.</td></tr>
+                </tbody>
+              </table>
+              <p class="pequeno"><strong><code>npm ci</code>, não <code>npm install</code>.</strong> O <code>ci</code> instala exatamente o que está no <code>package-lock.json</code> e falha se o <code>package.json</code> discordar dele. É o bloco 4 do Módulo 2 cobrando a sua dívida: a instalação precisa ser reproduzível, ou o que foi testado não é o que foi publicado.</p>
+            </div>
+            <div class="pilha">
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>render.yaml · as linhas que importam</span></div>
+                <pre><code>services:
+  - type: web
+    runtime: static          # só entrega arquivos
+    name: todo-list
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+
+    envVars:
+      - key: VITE_API_URL
+        value: https://todo-list-api.exemplo.com
+
+    routes:                  # a resposta ao 404
+      - type: rewrite
+        source: /*
+        destination: /index.html</code></pre>
+              </div>
+              <p class="pequeno"><strong>Por que num arquivo, e não no painel?</strong> Porque configuração feita a cliques não vai para o git, ninguém revisa e ninguém lembra. Este arquivo é versionado junto com o código que ele publica.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 239 -->
+        <section class="slide" data-n="239" data-tipo="demonstracao" data-parte="executar" data-tempo="8 min">
+          <header class="slide-topo">
+            <h2>Uma opção de diferença: 404 → 200</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <figure class="sequencia">
+              <div role="tablist" aria-label="Estados da demonstração do slide 239">
+                <button role="tab" id="s239-t1" aria-controls="s239-p1" aria-selected="true">1 · Sem <code>--spa</code></button>
+                <button role="tab" id="s239-t2" aria-controls="s239-p2" aria-selected="false">2 · Com <code>--spa</code></button>
+                <button role="tab" id="s239-t3" aria-controls="s239-p3" aria-selected="false">3 · As dez linhas</button>
+              </div>
+              <div role="tabpanel" id="s239-p1" aria-labelledby="s239-t1">
+                <figure class="saida-real">
+                  <pre style="max-height: none"><code><span class="cmd">$ PORTA=8090 node ../../ferramentas/servidor-local.mjs</span>
+Modo arquivos: caminho que não é arquivo recebe 404.
+                      Use --spa para reescrever.
+
+/                              -&gt; 200 text/html
+<span class="erro">/resumo                        -&gt; 404 text/plain</span>
+<span class="erro">/tarefa/2                      -&gt; 404 text/plain</span>
+/assets/SobreView-VR-tmDBU.js  -&gt; 200 text/javascript
+
+<span class="cmd">$ curl -s http://localhost:8090/resumo</span>
+Arquivo não encontrado: /resumo</code></pre>
+                  <figcaption>Real · 02/12/2026 · <code>capturas/terminal/u9-e28-fallback.txt</code></figcaption>
+                </figure>
+              </div>
+              <div role="tabpanel" id="s239-p2" aria-labelledby="s239-t2" hidden>
+                <figure class="saida-real">
+                  <pre style="max-height: none"><code><span class="cmd">$ PORTA=8090 node ../../ferramentas/servidor-local.mjs --spa</span>
+Modo SPA: caminho sem extensão que não é arquivo
+          recebe o index.html (200).
+
+/                              -&gt; 200 text/html
+/resumo                        -&gt; 200 text/html
+/tarefa/2                      -&gt; 200 text/html
+/assets/SobreView-VR-tmDBU.js  -&gt; 200 text/javascript
+<span class="erro">/assets/nao-existe.js          -&gt; 404 text/plain</span>   ← de propósito</code></pre>
+                  <figcaption>Real · 02/12/2026 · mesmo servidor, mesma pasta, <strong>zero</strong> linhas mudadas na aplicação · <code>u9-e28-fallback.txt</code></figcaption>
+                </figure>
+              </div>
+              <div role="tabpanel" id="s239-p3" aria-labelledby="s239-t3" hidden>
+                <div class="bloco-codigo">
+                  <div class="bloco-codigo-topo"><span>ferramentas/servidor-local.mjs · a regra inteira</span></div>
+                  <pre><code>async function reescreverParaIndex(res, caminho) {
+  if (!SPA || extname(caminho)) return null
+  try {
+    const conteudo = await readFile(join(PASTA, 'index.html'))
+    responder(res, 200, conteudo, { 'Content-Type': TIPOS['.html'] })
+    return 200
+  } catch {
+    return null
+  }
+}
+
+// Nos dois pontos onde antes era 404 direto:
+return (await reescreverParaIndex(res, caminho)) ?? naoEncontrado(res, caminho)</code></pre>
+                </div>
+                <p class="caixa pequeno">É um <code>if</code> e um <code>readFile</code>. A linha que carrega a lição é <code>extname(caminho)</code>: <strong>se o caminho tem extensão, não reescreve</strong>.</p>
+              </div>
+            </figure>
+            <div class="pilha">
+              <p class="caixa caixa-destaque pequeno">Três coisas, na ordem: <strong>(1)</strong> <code>/resumo</code> passou de 404 a 200 sem mudar uma linha da aplicação — o defeito nunca esteve no Vue; <strong>(2)</strong> um <code>.js</code> inexistente <strong>continua</strong> 404; <strong>(3)</strong> o endereço na barra não muda.</p>
+              <p class="pergunta pequeno"><strong>Observe</strong>Por que um <code>.js</code> que não existe <em>não pode</em> receber o <code>index.html</code>?</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 240 -->
+        <section class="slide" data-n="240" data-tipo="explicacao" data-parte="entender" data-tempo="5 min">
+          <header class="slide-topo">
+            <h2><code>rewrite</code> × <code>redirect</code></h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <table class="tabela">
+                <thead><tr><th></th><th><code>rewrite</code></th><th><code>redirect</code></th></tr></thead>
+                <tbody>
+                  <tr><td>Quem responde</td><td>o servidor, na mesma requisição</td><td>o navegador, numa segunda requisição</td></tr>
+                  <tr><td>Código</td><td>200</td><td>301 ou 302</td></tr>
+                  <tr><td>Barra de endereço</td><td><strong>fica</strong> <code>/tarefa/2</code></td><td><strong>muda</strong> para <code>/</code></td></tr>
+                  <tr><td>Quem abriu o link</td><td>vê a tarefa 2</td><td>vê a lista 😞</td></tr>
+                </tbody>
+              </table>
+              <p class="caixa caixa-destaque pequeno">Com <code>redirect</code>, quem recebeu um link de <code>/tarefa/2</code> cai na lista — perdendo justamente o que o link tinha de específico. E o roteador nunca vê o endereço original: ele já foi trocado antes de o JavaScript rodar.</p>
+            </div>
+            <div class="pilha">
+              <p class="pequeno"><strong>O caminho completo de um recarregamento em <code>/tarefa/2</code>:</strong></p>
+              <ol class="passos pequeno">
+                <li>O navegador pede <code>/tarefa/2</code> ao servidor.</li>
+                <li>Não há arquivo com esse nome. A regra: sem extensão → devolve <code>index.html</code>, <strong>com 200</strong>.</li>
+                <li>O navegador recebe HTML, carrega o <code>.js</code>, o Vue monta.</li>
+                <li>O Vue Router lê <code>location.pathname</code> — que continua <code>/tarefa/2</code> — e desenha a <code>TarefaView</code>.</li>
+                <li>A view lê o <code>:id</code>, pede a tarefa à API.</li>
+              </ol>
+              <p class="caixa pequeno">O passo 4 é o motivo de o <code>rewrite</code> ser obrigatório: o roteador <strong>depende</strong> de o endereço ter sobrevivido à viagem.</p>
+              <p class="pequeno suave">O mesmo desenho aparece com outros nomes: <code>try_files</code> no nginx, <code>rewrites</code> na Vercel, <code>redirects</code> com código 200 na Netlify, <code>_redirects</code>. São a mesma ideia.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 241 -->
+        <section class="slide" data-n="241" data-tipo="demonstracao" data-parte="entender" data-tempo="6 min">
+          <header class="slide-topo">
+            <h2>A variável já está escrita dentro do arquivo</h2>
+          </header>
+          <div class="slide-corpo grade-2-1">
+            <div class="pilha">
+              <div class="bloco-codigo">
+                <div class="bloco-codigo-topo"><span>src/services/tarefasApi.js</span></div>
+                <pre><code>const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:3000',
+  timeout: 8000,
+})</code></pre>
+              </div>
+              <figure class="saida-real">
+                <pre style="max-height: none"><code><span class="cmd">$ VITE_API_URL=https://todo-list-api.exemplo.com npm run build-only</span>
+dist/assets/index-C7PnamxV.js   170.28 kB │ gzip: 64.27 kB
+<span class="cmd">$ grep -o 'https://todo-list-api.exemplo.com' dist/assets/index-C7PnamxV.js</span>
+https://todo-list-api.exemplo.com
+<span class="cmd">$ grep -c 'import.meta.env' dist/assets/index-C7PnamxV.js</span>
+0
+<span class="cmd">$ grep -o 'localhost:3000' dist/assets/index-C7PnamxV.js</span>
+(nada)</code></pre>
+                <figcaption>Real · 02/12/2026 · <code>capturas/terminal/u9-e28-env-no-build.txt</code></figcaption>
+              </figure>
+            </div>
+            <div class="pilha">
+              <table class="tabela">
+                <thead><tr><th>No arquivo publicado</th><th>Por quê</th></tr></thead>
+                <tbody>
+                  <tr><td><code>import.meta.env</code><br />0 vezes</td><td>o Vite trocou a expressão pelo <strong>valor</strong> antes de empacotar</td></tr>
+                  <tr><td><code>localhost:3000</code><br />desapareceu</td><td>com o valor fixado, o <code>??</code> virou código inalcançável e o build o <strong>removeu</strong></td></tr>
+                  <tr><td>o nome mudou<br /><code>BZw_eA_I</code> → <code>C7PnamxV</code></td><td>o hash da etapa 27: quem tinha a versão antiga pede <strong>outro arquivo</strong></td></tr>
+                </tbody>
+              </table>
+              <p class="caixa caixa-destaque pequeno"><strong>Trocar a variável exige construir de novo:</strong> o endereço só existe no arquivo já gerado.</p>
+              <p class="caixa pequeno"><strong>E não é segredo:</strong> está no JavaScript que qualquer pessoa baixa. <code>VITE_</code> é <strong>configuração</strong>, nunca senha.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 242 -->
+        <section class="slide" data-n="242" data-tipo="investigacao" data-parte="entender" data-tempo="6 min">
+          <header class="slide-topo">
+            <h2>Investigação: onde foi o json-server?</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <figure class="saida-real">
+                <pre style="max-height: none"><code><span class="cmd">$ ls dist/</span>
+assets   favicon.ico   index.html
+<span class="cmd">$ find dist -name "db.json"</span>
+(nenhum resultado: 0 arquivos)
+<span class="cmd">$ grep -rl "json-server" dist/ | wc -l</span>
+0
+<span class="cmd">$ node -e "…package.json…"</span>
+dependencies: axios, pinia, vue, vue-router
+json-server em devDependencies: true</code></pre>
+                <figcaption>Real · 02/12/2026 · <code>capturas/terminal/u9-e28-json-server.txt</code></figcaption>
+              </figure>
+              <p class="caixa caixa-destaque pequeno">Não é esquecimento. <code>dist/</code> só tem arquivos para o navegador, e o json-server é um <strong>programa</strong> que precisa de Node rodando. Hospedagem estática não roda Node.</p>
+              <p class="pequeno">Resultado se nada for feito: a página abre, bonita, e mostra <em>“Não foi possível falar com a API”</em> — a mesma mensagem da etapa 19, agora em produção. A aplicação está certa; <strong>falta a API existir</strong>.</p>
+            </div>
+            <div class="pilha">
+              <p class="pequeno"><strong>Três saídas, em ordem de esforço:</strong></p>
+              <table class="tabela">
+                <thead><tr><th>Saída</th><th>O que ela custa</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>1. Publicar a API separado</strong></td><td>um segundo serviço, do tipo Node, rodando <code>json-server</code>. Dois endereços — e aí entram CORS e a <code>VITE_API_URL</code> apontando para o real. É o desenho de verdade.</td></tr>
+                  <tr><td><strong>2. Uma API simulada hospedada</strong></td><td>serviços que devolvem JSON a partir de um arquivo enviado. Menos controle, zero manutenção.</td></tr>
+                  <tr><td><strong>3. Guardar no navegador</strong></td><td>trocar a camada <code>services/</code> por <code>localStorage</code>. Honesto num exercício, e <strong>muda o produto</strong>: os dados deixam de ser compartilhados.</td></tr>
+                </tbody>
+              </table>
+              <div class="dicas">
+                <details class="dica"><summary>O que <em>não</em> funciona, e é a tentativa mais comum</summary><p>Copiar o <code>db.json</code> para dentro de <code>dist/</code> e apontar a API para ele. Um arquivo estático responde a <strong>GET e só</strong>: POST, PATCH e DELETE não existem. A lista aparece e nada mais funciona.</p></details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 243 -->
+        <section class="slide" data-n="243" data-tipo="pratica" data-parte="pesquisar" data-tempo="5 min">
+          <header class="slide-topo">
+            <h2>Prática: a configuração de publicação do seu projeto</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <div class="atividade">
+                <dl>
+                  <dt>Obrigatório</dt><dd>Escreva o <code>render.yaml</code> (ou o equivalente da sua hospedagem) para o <strong>seu</strong> projeto, com as quatro partes: <code>runtime: static</code>, <code>buildCommand</code> com <code>npm ci</code>, <code>staticPublishPath</code> e a regra de <code>rewrite</code>.</dd>
+                  <dt>Obrigatório</dt><dd>Crie o <code>.env.example</code> com a sua <code>VITE_API_URL</code> e confirme que <code>.env.local</code> está no <code>.gitignore</code>.</dd>
+                  <dt>Obrigatório</dt><dd>Prove que o fallback resolve: <code>node ferramentas/servidor-local.mjs dist --spa</code>, recarregue uma rota interna, registre o código HTTP.</dd>
+                  <dt>Opcional</dt><dd>Publique de verdade. Conecte o repositório, deixe o build rodar, abra o endereço e recarregue numa rota interna.</dd>
+                  <dt>Evidência</dt><dd>O print do 200 numa rota interna, servida por um servidor que não é o <code>vite preview</code>.</dd>
+                </dl>
+              </div>
+            </div>
+            <div class="pilha">
+              <div class="dicas">
+                <details class="dica"><summary>Dica 1 — leia o erro do build na esteira</summary><p>Falha na esteira e não na sua máquina quase sempre é <strong>maiúscula em nome de arquivo</strong>. O macOS não distingue <code>TarefaItem.vue</code> de <code>tarefaItem.vue</code>; o Linux da esteira distingue.</p></details>
+                <details class="dica"><summary>Dica 2 — <code>npm ci</code> falhando</summary><p>Significa que <code>package.json</code> e <code>package-lock.json</code> discordam. Rode <code>npm install</code> local, <strong>versione o lock</strong> e envie de novo.</p></details>
+                <details class="dica"><summary>Dica 3 — a página abre em branco</summary><p>Abra o console. Caminho de asset com <code>/</code> absoluto publicado em subpasta é a causa mais comum; a opção é <code>base</code> no <code>vite.config.js</code>.</p></details>
+              </div>
+              <p class="caixa pequeno"><strong>Publicar não é requisito do Projeto Final.</strong> Ter a configuração escrita e entendida, sim — e ela vale meia hora de trabalho, não um fim de semana.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 244 -->
+        <section class="slide" data-n="244" data-tipo="integracao" data-tempo="2 min">
+          <header class="slide-topo">
+            <h2>Verificação sem IA · e o fim do caminho</h2>
+          </header>
+          <div class="slide-corpo grade-2">
+            <div class="pilha">
+              <ol class="passos">
+                <li>Por que <code>/resumo</code> dá 404 numa hospedagem estática, e por que o <code>vite preview</code> não dá?</li>
+                <li>Por que a reescrita <strong>não</strong> pode valer para caminhos com extensão?</li>
+                <li>Trocar a <code>VITE_API_URL</code> no painel e reiniciar o serviço muda o endereço da API? Justifique com o que o <code>grep</code> mostrou.</li>
+              </ol>
+            </div>
+            <div class="caixa pequeno">
+              <h3>Nove unidades, uma aplicação</h3>
+              <table class="tabela">
+                <thead><tr><th>Unidade</th><th>Onde ela reaparece hoje</th></tr></thead>
+                <tbody>
+                  <tr><td>2 · Ambiente</td><td>o Node é oficina — a frase volta na etapa 27</td></tr>
+                  <tr><td>3 · Vue</td><td>o <code>&lt;template&gt;</code> que a etapa 27 abriu compilado</td></tr>
+                  <tr><td>5 · Rotas</td><td>o 404 da etapa 16, resolvido na 28</td></tr>
+                  <tr><td>6 · API</td><td>a camada de serviço que permite trocar a origem dos dados</td></tr>
+                  <tr><td>7 · Pinia</td><td>o estado que a etapa 25 testou sem abrir o navegador</td></tr>
+                  <tr><td>8 · Testes</td><td>134 testes, que na etapa 27 se tornaram um portão</td></tr>
+                  <tr><td>9 · Publicar</td><td>uma pasta de arquivos e três linhas de configuração</td></tr>
+                </tbody>
+              </table>
+              <p><strong>O Projeto Final é isto, do seu jeito.</strong> Nada de novo — as mesmas decisões, defendidas com números.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="assets/slides.js"></script>
+  </body>
+</html>

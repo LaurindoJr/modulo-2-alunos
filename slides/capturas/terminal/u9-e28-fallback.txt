@@ -1,0 +1,55 @@
+# O MESMO servidor, servindo a MESMA pasta dist/, duas vezes.
+# A única diferença é uma opção: --spa, que liga a regra de reescrita.
+
+$ cd etapas/28-deploy && npm run build
+$ cd dist
+
+# ---------------------------------------------------------------------------
+$ PORTA=8090 node ../../ferramentas/servidor-local.mjs
+Servindo ~/modulo-2/etapas/28-deploy/dist
+Modo arquivos: caminho que não é arquivo recebe 404. Use --spa para reescrever.
+Abra http://localhost:8090/ no navegador. Ctrl+C encerra o servidor.
+
+# Noutro terminal (curl -o /dev/null -w "%{http_code} %{content_type}"):
+/                                  -> 200 text/html; charset=utf-8
+/resumo                            -> 404 text/plain; charset=utf-8
+/tarefa/2                          -> 404 text/plain; charset=utf-8
+/assets/SobreView-VR-tmDBU.js      -> 200 text/javascript; charset=utf-8
+
+$ curl -s http://localhost:8090/resumo
+Arquivo não encontrado: /resumo
+
+# ---------------------------------------------------------------------------
+$ PORTA=8090 node ../../ferramentas/servidor-local.mjs --spa
+Servindo ~/modulo-2/etapas/28-deploy/dist
+Modo SPA: caminho sem extensão que não é arquivo recebe o index.html (200).
+Abra http://localhost:8090/ no navegador. Ctrl+C encerra o servidor.
+
+/                                  -> 200 text/html; charset=utf-8
+/resumo                            -> 200 text/html; charset=utf-8
+/tarefa/2                          -> 200 text/html; charset=utf-8
+/assets/SobreView-VR-tmDBU.js      -> 200 text/javascript; charset=utf-8
+/assets/nao-existe.js              -> 404 text/plain; charset=utf-8
+
+# ---------------------------------------------------------------------------
+# Três coisas para apontar, na ordem:
+#
+# 1. /resumo passou de 404 a 200 sem mudar UMA LINHA da aplicação. O defeito
+#    nunca esteve no Vue. Estava na configuração do servidor.
+#
+# 2. A última linha é a parte que quase todo tutorial erra: um .js que não
+#    existe CONTINUA 404. Se a reescrita valesse para tudo, o navegador
+#    receberia HTML no lugar de JavaScript e reclamaria de tipo MIME —
+#    um erro muito mais difícil de entender que "arquivo não encontrado".
+#    No servidor do curso, a condição é `!extname(caminho)`.
+#
+# 3. O endereço na barra NÃO muda. É isso que diferencia `rewrite` de
+#    `redirect`: com redirect, quem recebesse um link de /tarefa/2 cairia na
+#    lista e perderia justamente o que o link tinha de específico.
+#
+# No Render, essas dez linhas de Node são três linhas de render.yaml:
+#
+#     routes:
+#       - type: rewrite
+#         source: /*
+#         destination: /index.html
