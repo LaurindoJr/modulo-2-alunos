@@ -1,6 +1,6 @@
-# Módulos 2 e 3 — pacote didático: slides e construção guiada
+# Módulos 2 a 9 — pacote didático: slides e construção guiada
 
-Material de acompanhamento dos Módulos 2 (ambientes de desenvolvimento, ferramentas e
+Material de acompanhamento dos Módulos 2 a 9 (ambientes de desenvolvimento, ferramentas e
 dependências) e 3 (linguagens e frameworks frontend, com foco no Vue). A Todo List é o exemplo
 contínuo: uma página HTML, dados no Node, uma pasta com dependências, um projeto Vue e, no Módulo 3,
 o Vue parte por parte — reatividade, diretivas, formulários, `computed`, `watch`, componentes,
